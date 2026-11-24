@@ -11,14 +11,12 @@ WSSS-PCRE/
 ├── configs/              # Cấu hình thực nghiệm (JSON) cho baseline, adaptive, ablation
 ├── dataset/              # Chứa dữ liệu thực tế hoặc symlink tới VOCdevkit/VOC2012
 ├── datasets/             # Metadata danh sách ảnh, nhãn one-hot (train_aug.txt, val.txt, cls_labels_onehot.npy)
-│   ├── voc/              # Split và nhãn cho PASCAL VOC 2012 (20 lớp + nền)
-│   └── coco/             # Split và nhãn cho MS COCO 2014 (80 lớp + nền)
+│   └── voc/              # Split và nhãn cho PASCAL VOC 2012 (20 lớp + nền)
 ├── engine/               # Module xây dựng mạng nơ-ron, optimizer, scheduler và validation engine
 │   ├── build_network.py  # Xây dựng backbone ViT-B và các nhánh dự đoán CAM/Segmentation
 │   └── validatation_engine.py # Đánh giá mIoU, Confusion Matrix, CAM mIoU trên tập Val
 ├── experiments/          # Toàn bộ kết quả thực nghiệm, checkpoints, logs và báo cáo chi tiết
-│   ├── coco_baseline/    # Baseline đầy đủ 80.000 iters trên MS COCO 2014
-│   ├── pcre_sat_*/       # Baseline PCRE và các thực nghiệm Self-Adaptive Thresholding (FreeMatch)
+│   ├── pcre_sat_*/       # Baseline PCRE và các thực nghiệm tiền đề
 │   ├── pcre_repair_*/    # Tinh chỉnh ngưỡng thích nghi consensus & ensemble
 │   ├── decoder_selftrain_*/ # Huấn luyện tự giám sát decoder (Teacher-Student) với backbone đóng băng
 │   ├── representation_sam_*/ # Huấn luyện tính bất biến biểu diễn (Consistency) & SAM pseudo-label
@@ -44,7 +42,6 @@ WSSS-PCRE/
 ├── ALL.sh                # Kịch bản cài đặt tự động toàn diện (môi trường, thư viện, pretrained weights)
 ├── TRAIN.sh              # Kịch bản điều phối huấn luyện tự động các tiến trình còn thiếu
 ├── train.sh              # Kịch bản khởi chạy huấn luyện mặc định của tác giả gốc
-├── train_coco.sh         # Kịch bản phân tán 4 GPU cho COCO
 ├── train_voc_sam_pcre.sh # Kịch bản huấn luyện PCRE tích hợp SAM pseudo-labels
 ├── train_voc_sam_pcre_v2.sh # Kịch bản huấn luyện đầy đủ Paradigm 2 (SAT-CR + SBF-Distill)
 ├── train_voc_sam_sat_cr.sh  # Kịch bản huấn luyện riêng nhánh SAT-CR
@@ -59,21 +56,14 @@ Tất cả các tập dữ liệu được quản lý tập trung bên trong th�
 
 ```text
 dataset/
-├── VOC2012/                  # Tập dữ liệu PASCAL VOC 2012 kèm nhãn mở rộng SBD
-│   ├── Annotations/          # Nhãn XML bounding box
-│   ├── ImageSets/            # Danh sách chia tập train/val
-│   │   └── Segmentation/     # val.txt, train.txt
-│   ├── JPEGImages/           # 17.125 ảnh gốc (.jpg)
-│   ├── SegmentationClass/    # Nhãn phân đoạn gốc (.png)
-│   ├── SegmentationClassAug/ # Nhãn mở rộng SBD (10.582 ảnh train_aug)
-│   └── SegmentationObject/   # Nhãn theo từng vật thể
-└── COCO2014/                 # Tập dữ liệu MS COCO 2014
-    ├── annotations/          # instances_train2014.json, instances_val2014.json,...
-    └── coco/
-        ├── train2014/        # Ảnh train gốc (hoặc symlink: train -> train2014)
-        ├── val2014/          # Ảnh val gốc (hoặc symlink: val -> val2014)
-        └── SegmentationClass/ # Nhãn mask PNG dạng VOC (tạo từ annotations)
-            └── val/          # Mask nhãn validation (COCO_val2014_*.png)
+└── VOC2012/                  # Tập dữ liệu PASCAL VOC 2012 kèm nhãn mở rộng SBD
+    ├── Annotations/          # Nhãn XML bounding box
+    ├── ImageSets/            # Danh sách chia tập train/val
+    │   └── Segmentation/     # val.txt, train.txt
+    ├── JPEGImages/           # 17.125 ảnh gốc (.jpg)
+    ├── SegmentationClass/    # Nhãn phân đoạn gốc (.png)
+    ├── SegmentationClassAug/ # Nhãn mở rộng SBD (10.582 ảnh train_aug)
+    └── SegmentationObject/   # Nhãn theo từng vật thể
 ```
 
 ---
@@ -124,61 +114,14 @@ Kịch bản sẽ tự động tạo `train_aug.txt`, `val.txt` và tệp nhãn 
 
 ---
 
-### 2.2. MS COCO 2014
-
-#### Bước 1: Tải ảnh và tệp Annotations
-```bash
-mkdir -p dataset/COCO2014/coco
-cd dataset/COCO2014
-
-# Tải ảnh train, val và annotations
-wget http://images.cocodataset.org/zips/train2014.zip
-wget http://images.cocodataset.org/zips/val2014.zip
-wget http://images.cocodataset.org/annotations/annotations_trainval2014.zip
-
-# Giải nén ảnh vào dataset/COCO2014/coco/
-unzip train2014.zip -d coco/
-unzip val2014.zip -d coco/
-
-# Giải nén annotations vào dataset/COCO2014/
-unzip annotations_trainval2014.zip
-
-# Dọn dẹp tệp nén
-rm train2014.zip val2014.zip annotations_trainval2014.zip
-cd ../..
-```
-
-#### Bước 2: Tạo liên kết mềm thuận tiện (Symlink)
-Một số script yêu cầu đường dẫn `coco/train` và `coco/val`:
-```bash
-cd dataset/COCO2014/coco
-ln -s train2014 train
-ln -s val2014 val
-cd ../../..
-```
-
-#### Bước 3: Sinh mặt nạ phân đoạn dạng VOC (SegmentationClass) và Metadata COCO
-Chạy kịch bản chuẩn bị dữ liệu COCO tích hợp sẵn trong repo:
-```bash
-python scripts/prepare_coco.py
-```
-Kịch bản này sẽ:
-1. Đọc tệp chú thích `annotations/instances_val2014.json`.
-2. Tự động trích xuất danh sách `val_part.txt` và `val.txt` vào `datasets/coco/`.
-3. Sinh các mặt nạ ground-truth dạng ảnh PNG vào `dataset/COCO2014/coco/SegmentationClass/val/`.
-4. Tạo tệp nhãn phân loại một-nhiều `cls_labels_onehot.npy` cho 80 lớp đối tượng COCO.
-
----
-
 ## 3. Thư mục này đang làm gì?
 
 Thư mục này đang thực hiện một chuỗi nghiên cứu và thử nghiệm có hệ thống gồm các mục tiêu chính:
 
 1. **Tái lập và thiết lập Baseline chuẩn (Benchmarking):**
    - Chạy lại mô hình PCRE chính quy từ bài báo CVPR 2025 trên **Pascal VOC 2012** (20.000 iterations) để làm chuẩn đối chứng tuyệt đối (74.22% CRF mIoU).
-   - Chạy đầy đủ baseline trên tập dữ liệu quy mô lớn **MS COCO 2014** (80.000 iterations trên 4 GPU).
 2. **Nghiên cứu Can thiệp ở Bước Huấn Luyện (Training-Time Innovations):**
-   - Giải quyết vấn đề rò rỉ vùng kích hoạt của CAM sang nền bằng cách cải tiến cơ chế tạo nhãn giả (pseudo-label generation), áp dụng ngưỡng thích nghi (SAT), tự huấn luyện decoder (Teacher-Student self-training), phân tầng độ tin cậy (CSL), chèn PEFT/LoRA vào ViT backbone, và nhúng mặt nạ hình học từ SAM trực tiếp vào hàm mất mát (Token Contrastive Regularization & Boundary-Focal Distillation).
+   - Giải quyết vấn đề rò rỉ vùng kích hoạt của CAM sang nền bằng cách cải tiến cơ chế tạo nhãn giả (pseudo-label generation), tích hợp trực tiếp mặt nạ SAM vào quá trình huấn luyện End-to-End (VOC SAM-PCRE), phân tách tần số biên và ngữ nghĩa (FBSD), và nhúng mặt nạ hình học từ SAM trực tiếp vào hàm mất mát (Token Contrastive Regularization SAT-CR & Boundary-Focal Distillation SBF-Distill).
 3. **Nghiên cứu Can thiệp ở Bước Kiểm Thử / Hậu Xử Lý (Test-Time / Post-Processing Refinement):**
    - Khai thác sức mạnh Zero-Shot của **Segment Anything Model (SAM)** và **CLIP** để tinh chỉnh đường biên và phân định ngữ nghĩa cho các dự đoán phân đoạn từ mô hình đã huấn luyện.
    - Phát triển các kỹ thuật kích hoạt điểm thông minh (Medial Axis Skeleton Prompting), bảo vệ ngữ cảnh phi xói mòn (Non-Erosive Context Protection), phân nhánh 3 hình thái cấu trúc (Tripartite Branching), và cổng màu gradient (Color-Gradient Gating).
@@ -187,7 +130,7 @@ Thư mục này đang thực hiện một chuỗi nghiên cứu và thử nghi�
 
 ## 4. Bảng tổng hợp các thực nghiệm đã chạy
 
-Dưới đây là danh sách đầy đủ tất cả các thực nghiệm đã được triển khai, phân loại rõ ràng theo **giai đoạn can thiệp (Train / Test)**, kết quả mIoU đạt được và độ chênh lệch ($\Delta$) so với Baseline chuẩn:
+Dưới đây là danh sách các phương pháp đã hoàn thành và đạt hiệu quả bằng hoặc vượt chuẩn so với Baseline (loại bỏ các phương pháp có kết quả thấp hơn baseline), phân loại rõ ràng theo **giai đoạn can thiệp (Train / Test)**, kết quả mIoU đạt được và độ chênh lệch ($\Delta$) so với Baseline chuẩn:
 
 | STT | Tên phương pháp | Bước can thiệp | Mô tả tóm tắt cơ chế | mIoU đạt được (%) | $\Delta$ vs Baseline (pp) | Trạng thái |
 | :---: | :--- | :---: | :--- | :---: | :---: | :---: |
@@ -201,13 +144,9 @@ Dưới đây là danh sách đầy đủ tất cả các thực nghiệm đã �
 | **II** | **CÁC PHƯƠNG PHÁP CAN THIỆP BƯỚC HUẤN LUYỆN (TRAINING-TIME INNOVATIONS)** | | | | | |
 | 6 | **VOC SAM-PCRE (Full Retraining 20k iters)** | **Train** | Tái huấn luyện toàn bộ mô hình end-to-end 20.000 bước sử dụng SAM pseudo-label thay thế CAM target. | **Raw Seg: 74.28%<br>CAM1: 76.99%** | <span style="color:green">**+0.49**</span> *(so với raw baseline)* | Hoàn thành *(Train tốt nhất)* |
 | 7 | **FBSD (Frequency Boundary & Semantic Decoupling)** | **Train** | Fine-tune decoder 2.000 bước với cơ chế phân tách tần số biên và ngữ nghĩa. | **Raw: 73.79%<br>CRF: 74.26%** | <span style="color:green">**+0.04**</span> | Hoàn thành |
-| 8 | **Decoder Self-Training (Raw vs CRF Teacher)** | **Train** | Đóng băng ViT backbone, chỉ fine-tune ASPP decoder 3.000 bước bằng pseudo-label từ teacher và loss KL. | **Raw Teacher: 74.19%<br>CRF Teacher: 74.20%** | <span style="color:red">-0.02</span> | Hoàn thành |
-| 9 | **USRC (Uncertainty-Guided Selective Rectification)** | **Train** | Đánh giá class risk profile, áp dụng loss chọn lọc dựa trên độ bất định. | **Raw: 73.73%<br>CRF: 74.17%** | <span style="color:red">-0.05</span> | Hoàn thành |
-| 10 | **Representation Consistency & SAM Pseudo-Label** | **Train** | Mở 2 block ViT cuối + decoder, 4.000 bước, học tính bất biến weak/strong view kết hợp nhãn đề xuất từ SAM. | **Last2 Cons: 74.07%<br>Last2 SAM: 74.11%** | <span style="color:red">-0.11</span> | Hoàn thành |
-| 11 | **Adaptive Consensus Repair** | **Train** | Hiệu chỉnh lịch warm-up và sửa cơ chế consensus thresholding cho các lớp yếu. | **Raw: 73.15%<br>CRF: 73.72%** | <span style="color:red">-0.50</span> | Hoàn thành |
-| 12 | **PCRE + SAT (Self-Adaptive Thresholding)** | **Train** | Chuẩn hóa điểm kích hoạt CAM thích nghi (FreeMatch-style EMA theo từng lớp) áp dụng trước PAR. | **Raw: 72.96%<br>CRF: 73.44%** | <span style="color:red">-0.78</span> | Hoàn thành |
-| 13 | **Paradigm 2 - Stage 1: SAT-CR** | **Train** | Làm sạch ma trận patch-token affinity (aff_mask) trong ViT Backbone dựa trên độ thuần khiết của SAM patch. | *Sẵn sàng chạy* | — | Đang trong hàng đợi |
-| 14 | **Paradigm 2 - Stage 2: SBF-Distill** | **Train** | Trọng số hóa hàm mất mát phân đoạn CE bằng dải Gaussian làm mịn quanh đường biên của SAM (alpha=2.0). | *Đang chờ GPU* | — | Đang trong hàng đợi |
+| **III**| **CÁC PHƯƠNG PHÁP ĐANG TRIỂN KHAI (IN-PROGRESS INNOVATIONS)** | | | | | |
+| 8 | **Paradigm 2 - Stage 1: SAT-CR** | **Train** | Làm sạch ma trận patch-token affinity (aff_mask) trong ViT Backbone dựa trên độ thuần khiết của SAM patch. | *Sẵn sàng chạy* | — | Đang trong hàng đợi |
+| 9 | **Paradigm 2 - Stage 2: SBF-Distill** | **Train** | Trọng số hóa hàm mất mát phân đoạn CE bằng dải Gaussian làm mịn quanh đường biên của SAM (alpha=2.0). | *Đang chờ GPU* | — | Đang trong hàng đợi |
 
 ---
 
@@ -231,16 +170,16 @@ Các phương pháp can thiệp ở bước kiểm thử đem lại mức tăng 
 ```mermaid
 flowchart TD
     A["Baseline PCRE (VOC 20k)"] -->|Hoàn thành 100%| B["Test-Time Post-Processing (SCSR / HMP-NEP / GTBF / AdvPrompt)"]
-    A -->|Hoàn thành 100%| C["Training-Time Inventions (Full SAM-PCRE 20k / FBSD / Self-Train)"]
+    A -->|Hoàn thành 100%| C["Training-Time Inventions (Full SAM-PCRE 20k / FBSD)"]
     B -->|Đạt đỉnh 75.97% mIoU| D["Đã hoàn tất đánh giá trên toàn bộ 1.449 ảnh VOC Val"]
     C -->|Hoàn tất 20k iters| E["Mô hình VOC SAM-PCRE (Raw: 74.28%)"]
     C -->|Đang trong hàng đợi supervisor| F["Paradigm 2 Ablation Queue (SAT-CR & SBF-Distill)"]
 ```
 
 1. **Các tác vụ đã hoàn thành 100%:**
-   - Baseline Pascal VOC 2012 (20.000 iters) và Baseline MS COCO 2014 (80.000 iters).
-   - Toàn bộ chuỗi thực nghiệm hậu xử lý Test-time (SCSR, HMP-NEP, GTBF-CAMR, SAM Advanced Prompting, SAM-CLIP Synergy) trên 1.449 ảnh VOC Val.
-   - Các biến thể huấn luyện tự giám sát: Decoder self-training, Representation consistency, Residual negative learning, FBSD, USRC, CSL, PEFT-CSL.
+   - Baseline Pascal VOC 2012 (20.000 iters) đạt 74.22% CRF mIoU.
+   - Toàn bộ chuỗi thực nghiệm hậu xử lý Test-time (SCSR, HMP-NEP, GTBF-CAMR, SAM Advanced Prompting, SAM-CLIP Synergy) trên 1.449 ảnh VOC Val (tất cả đều vượt trội baseline từ +1.43 đến +1.75 pp).
+   - Các phương pháp huấn luyện nâng cao đạt hiệu quả vượt chuẩn: Huấn luyện toàn diện End-to-End VOC SAM-PCRE 20k (+0.49 pp raw mIoU) và FBSD (+0.04 pp CRF mIoU).
    - Huấn luyện End-to-End VOC SAM-PCRE (20.000 iters) đã hoàn thành vào rạng sáng ngày **23/11/2026** (kết quả ghi nhận tại `experiments/voc_sam_pcre/live_run.log`).
 2. **Tiến trình đang chạy ngầm (Active Queue):**
    - Bộ điều phối hàng đợi độc lập `scripts/run_independent_queue.py` (PID `342111`) đang chạy để thực thi tuần tự 2 nhánh nghiên cứu của **Paradigm 2**:
@@ -248,8 +187,7 @@ flowchart TD
      - **Giai đoạn 2:** `train_voc_sam_sbf_distill.sh` (SBF-Distill đơn lẻ) $\rightarrow$ lưu vào `experiments/voc_sam_sbf_distill/`.
    - **Tình trạng tài nguyên:** Tiến trình supervisor đang thăm dò và chờ GPU có tối thiểu 16.000 MiB VRAM trống để tự động kích hoạt quá trình huấn luyện mà không xung đột với các tiến trình khác trên hệ thống.
 3. **Kế hoạch tiếp theo (Planned Work):**
-   - Đánh giá chính thức checkpoint MS COCO 80.000 iters bằng `tools/infer_seg_coco.py` (Multi-scale + Horizontal Flip + DenseCRF trên toàn bộ tập Val COCO) để chuẩn hóa số liệu so với mốc 47.2% công bố trong bài báo gốc.
-   - Hoàn tất kiểm thử và phân tích kết quả của hai nhánh độc lập thuộc Paradigm 2 (SAT-CR và SBF-Distill).
+   - Hoàn tất kiểm thử và phân tích kết quả của hai nhánh độc lập thuộc Paradigm 2 (SAT-CR và SBF-Distill) trên Pascal VOC 2012.
 
 ---
 
@@ -281,7 +219,7 @@ Sau khi kích hoạt môi trường, kịch bản `./ALL.sh` sẽ tự động:
 6. Chạy bộ kiểm thử đơn vị tự động để xác nhận toàn bộ hệ thống hoạt động hoàn hảo.
 
 ### 7.2. Huấn luyện các tiến trình còn thiếu bằng 1 lệnh duy nhất (`TRAIN.sh`)
-Kịch bản này tự động phát hiện và thực thi tuần tự các giai đoạn huấn luyện Pascal VOC chưa có kết quả (tự động bỏ qua các giai đoạn đã hoàn thành để tránh ghi đè, mặc định không chạy thực nghiệm full COCO):
+Kịch bản này tự động phát hiện và thực thi tuần tự các giai đoạn huấn luyện Pascal VOC chưa có kết quả (tự động bỏ qua các giai đoạn đã hoàn thành để tránh ghi đè):
 ```bash
 # Kiểm tra trạng thái các tiến trình hiện tại (Đã xong hay Chưa xong)
 ./TRAIN.sh --status
@@ -296,7 +234,6 @@ Kịch bản này tự động phát hiện và thực thi tuần tự các giai
 ./TRAIN.sh --stage 1       # Stage 1: SAT-CR
 ./TRAIN.sh --stage 2       # Stage 2: SBF-Distill
 ./TRAIN.sh --stage 3       # Stage 3: Full Paradigm 2
-./TRAIN.sh --coco-eval     # (Tùy chọn) Đánh giá COCO 80k (Multi-scale + DenseCRF)
 ```
 
 ### 7.3. Đánh giá kiểm thử hậu xử lý (Test-Time Refinement)

@@ -5,7 +5,7 @@
 #   1. Môi trường Python & Thư viện phụ thuộc (requirements.txt, clip, sam, crf)
 #   2. Cấu trúc thư mục (datasets, pretrained, experiments)
 #   3. Trọng số tiền huấn luyện (ViT-B ImageNet, SAM ViT-B)
-#   4. Bộ dữ liệu & Danh sách phân chia (PASCAL VOC 2012, MS COCO 2014)
+#   4. Bộ dữ liệu & Danh sách phân chia (PASCAL VOC 2012 + SBD)
 #   5. Phân quyền và kiểm thử đơn vị tự động (Sanity Check)
 # ==============================================================================
 
