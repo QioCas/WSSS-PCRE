@@ -24,8 +24,9 @@ show_help() {
     echo "Cách sử dụng: ./ALL.sh [TÙY CHỌN]"
     echo ""
     echo "Tùy chọn:"
-    echo "  --create-env     Tự động tạo môi trường Conda 'wsss' (python=3.12) và hướng dẫn kích hoạt"
-    echo "  --help, -h       Hiển thị hướng dẫn này"
+    echo "  --create-env              Tự động tạo môi trường Conda 'wsss' (python=3.12) và hướng dẫn kích hoạt"
+    echo "  --download-checkpoints    Tải toàn bộ các checkpoint mô hình đã hoàn thành từ GitHub Release"
+    echo "  --help, -h                Hiển thị hướng dẫn này"
     echo ""
     echo "Quy trình thiết lập môi trường chuẩn:"
     echo "  1️⃣  Tạo môi trường:     conda create -n wsss python=3.12 -y  (hoặc ./ALL.sh --create-env)"
@@ -57,7 +58,9 @@ create_conda_env() {
 }
 
 # Xử lý tham số
-if [ $# -gt 0 ]; then
+DOWNLOAD_CHECKPOINTS=0
+
+while [ $# -gt 0 ]; do
     case "$1" in
         --help|-h)
             show_help
@@ -65,12 +68,16 @@ if [ $# -gt 0 ]; then
         --create-env)
             create_conda_env
             ;;
+        --download-checkpoints|--checkpoints)
+            DOWNLOAD_CHECKPOINTS=1
+            shift
+            ;;
         *)
             echo "Tham số không hợp lệ: $1. Dùng ./ALL.sh --help để xem hướng dẫn."
             exit 1
             ;;
     esac
-fi
+done
 
 CONDA_ENV="${CONDA_DEFAULT_ENV:-}"
 PY_VER=$($PYTHON --version 2>&1 | awk '{print $2}')
@@ -258,6 +265,46 @@ if [ "$SAM_CACHE_COUNT" -lt 1000 ]; then
     fi
 else
     echo "✓ SAM offline mask cache đã sẵn sàng ($SAM_CACHE_COUNT mặt nạ tại $SAM_CACHE_DIR)."
+fi
+
+# Tải Checkpoint các phương pháp đã hoàn thành (tùy chọn qua cờ --download-checkpoints)
+RELEASE_URL="https://github.com/QioCas/WSSS-PCRE/releases/download/v1.0-checkpoints"
+if [ "$DOWNLOAD_CHECKPOINTS" -eq 1 ]; then
+    echo ""
+    echo "Đang kiểm tra & tải các checkpoint mô hình đã hoàn thành từ GitHub Releases..."
+    mkdir -p pretrained/checkpoints
+    
+    CKPT_PAIRS=(
+        "coco2014_model_iter_80000.pth:pretrained/checkpoints/coco2014_model_iter_80000.pth"
+        "voc_sam_pcre_model_iter_20000.pth:pretrained/checkpoints/voc_sam_pcre_model_iter_20000.pth"
+        "voc_pcre_baseline_iter_20000.pth:pretrained/checkpoints/voc_pcre_baseline_iter_20000.pth"
+        "peft_csl_final_ema.pth:pretrained/checkpoints/peft_csl_final_ema.pth"
+        "csl_softmask_final_ema.pth:pretrained/checkpoints/csl_softmask_final_ema.pth"
+        "fbsd_final_ema.pth:pretrained/checkpoints/fbsd_final_ema.pth"
+    )
+
+    for item in "${CKPT_PAIRS[@]}"; do
+        ckpt_file="${item%%:*}"
+        ckpt_dest="${item##*:}"
+        if [ ! -f "$ckpt_dest" ]; then
+            echo "• Đang lấy $ckpt_file..."
+            # Kiểm tra nguồn nội bộ cluster nếu có để tiết kiệm thời gian tải mạng
+            if [ -f "/home/jupyter-iec2024iot08/Workspace/WSSS/WSSS-PCRE/$ckpt_dest" ]; then
+                echo "  ✓ Tìm thấy bản sao trên máy chủ, liên kết nhanh..."
+                ln -sf "/home/jupyter-iec2024iot08/Workspace/WSSS/WSSS-PCRE/$ckpt_dest" "$ckpt_dest"
+            elif [ -f "/tmp/$ckpt_file" ]; then
+                echo "  ✓ Tìm thấy bản sao tại /tmp, liên kết nhanh..."
+                ln -sf "/tmp/$ckpt_file" "$ckpt_dest"
+            else
+                wget -c "$RELEASE_URL/$ckpt_file" -O "$ckpt_dest" || echo "  ⚠️ Chưa có $ckpt_file trên Release hoặc tải thất bại."
+            fi
+        else
+            echo "  ✓ Checkpoint $ckpt_file đã có sẵn tại $ckpt_dest."
+        fi
+    done
+else
+    echo "💡 Mẹo: Muốn tải toàn bộ checkpoint của các mô hình đã hoàn tất (COCO 80k, VOC SAM 20k, PEFT...)?"
+    echo "       Hãy chạy: ./ALL.sh --download-checkpoints"
 fi
 
 # ------------------------------------------------------------------------------
