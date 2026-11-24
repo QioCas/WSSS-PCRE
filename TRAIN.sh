@@ -5,7 +5,6 @@
 #   - Giai đoạn 1: SAT-CR (SAM-Affinity Token Contrastive Regularization)
 #   - Giai đoạn 2: SBF-Distill (SAM-Guided Boundary-Focal Density Distillation)
 #   - Giai đoạn 3: Paradigm 2 Full Synergy (SAT-CR + SBF-Distill kết hợp)
-#   - (Tùy chọn) Giai đoạn 4: Đánh giá COCO Baseline 80k (--coco-eval)
 # ==============================================================================
 
 set -euo pipefail
@@ -32,7 +31,6 @@ show_help() {
     echo "  --stage 1        Chỉ chạy Stage 1: SAT-CR (experiments/voc_sam_sat_cr)"
     echo "  --stage 2        Chỉ chạy Stage 2: SBF-Distill (experiments/voc_sam_sbf_distill)"
     echo "  --stage 3        Chỉ chạy Stage 3: Full Paradigm 2 (experiments/voc_sam_pcre_v2)"
-    echo "  --coco-eval      (Tùy chọn) Chạy đánh giá COCO 80k (Multi-scale + DenseCRF)"
     echo "  --status         Kiểm tra trạng thái của từng giai đoạn (Đã xong / Chưa xong)"
     echo "  --wait           Tự động chờ GPU có đủ VRAM trống (>= 16 GB) thay vì thoát nếu bận"
     echo "  --help           Hiển thị trợ giúp này"
@@ -119,47 +117,6 @@ run_stage() {
     fi
 }
 
-run_coco_eval() {
-    log "------------------------------------------------------------------------"
-    log "▶ KIỂM TRA: Đánh giá chính thức COCO Baseline 80k (Multi-scale + DenseCRF)"
-    log "------------------------------------------------------------------------"
-
-    local coco_ckpt="$ROOT_DIR/experiments/coco_baseline/2026-11/train_coco_22-17-53-40/checkpoints/model_iter_80000.pth"
-    local out_dir="$ROOT_DIR/experiments/coco_baseline/full_eval_80k"
-
-    if [ ! -f "$coco_ckpt" ]; then
-        log "❌ Không tìm thấy checkpoint COCO 80k tại: $coco_ckpt"
-        return 1
-    fi
-
-    if [ -f "$out_dir/evaluation_completed.flag" ]; then
-        log "✓ [BỎ QUA] Đánh giá COCO 80k đã hoàn tất trước đó tại: $out_dir"
-        return 0
-    fi
-
-    mkdir -p "$out_dir"
-    log "Bắt đầu chạy tools/infer_seg_coco.py trên toàn bộ tập Val COCO..."
-    
-    set +e
-    $PYTHON tools/infer_seg_coco.py \
-        --model_path "$coco_ckpt" \
-        --img_folder dataset/COCO2014/coco \
-        --label_folder dataset/COCO2014/coco/SegmentationClass \
-        --list_folder datasets/coco \
-        --infer_set val \
-        2>&1 | tee -a "$out_dir/eval.log" | tee -a "$LOG_FILE"
-    local ret=${PIPESTATUS[0]}
-    set -e
-
-    if [ $ret -eq 0 ]; then
-        touch "$out_dir/evaluation_completed.flag"
-        log "✓ [THÀNH CÔNG] Đánh giá COCO 80k hoàn tất."
-    else
-        log "❌ [LỖI] Đánh giá COCO 80k thất bại (Mã lỗi: $ret)."
-        return $ret
-    fi
-}
-
 show_status() {
     echo "========================================================================"
     echo "📊 TRẠNG THÁI CÁC TIẾN TRÌNH THỰC NGHIỆM"
@@ -187,14 +144,6 @@ show_status() {
         echo "  [✓ HOÀN THÀNH] Stage 3 (Paradigm 2 Full): $s3_ckpt"
     else
         echo "  [⌛ CHƯA CHẠY] Stage 3 (Paradigm 2 Full): Cần chạy train_voc_sam_pcre_v2.sh"
-    fi
-
-    # Check COCO Eval
-    local coco_flag="experiments/coco_baseline/full_eval_80k/evaluation_completed.flag"
-    if [ -f "$coco_flag" ]; then
-        echo "  [✓ HOÀN THÀNH] COCO Baseline 80k Evaluation (Multi-scale + DenseCRF)"
-    else
-        echo "  [⌛ CHƯA CHẠY] COCO Baseline 80k Evaluation: Sẵn sàng chạy qua infer_seg_coco.py"
     fi
     echo "========================================================================"
     exit 0
@@ -232,10 +181,6 @@ while [[ $# -gt 0 ]]; do
             ;;
         --pcre-v2)
             MODE="stage_3"
-            shift
-            ;;
-        --coco-eval)
-            MODE="coco_eval"
             shift
             ;;
         --all)
@@ -276,9 +221,6 @@ case "$MODE" in
     stage_3)
         run_stage "Stage 3: Full Paradigm 2 (SAT-CR + SBF-Distill)" "train_voc_sam_pcre_v2.sh" \
             "experiments/voc_sam_pcre_v2/checkpoints/model_iter_20000.pth" "experiments/voc_sam_pcre_v2"
-        ;;
-    coco_eval)
-        run_coco_eval
         ;;
     all)
         log "Chạy tuần tự tất cả các giai đoạn VOC còn thiếu..."

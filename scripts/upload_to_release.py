@@ -16,9 +16,8 @@ DEFAULT_REPO = "QioCas/WSSS-PCRE"
 DEFAULT_TAG = "v1.0-checkpoints"
 DEFAULT_TITLE = "Pretrained Weights & Completed Experiment Checkpoints"
 DEFAULT_DESCRIPTION = """### WSSS-PCRE Checkpoints & Offline SAM Caches
-Trọng số tiền huấn luyện và các checkpoint kết quả hoàn chỉnh của các phương pháp nghiên cứu:
+Trọng số tiền huấn luyện và các checkpoint kết quả hoàn chỉnh của các phương pháp nghiên cứu Pascal VOC:
 - **SAM VOC Train Aug Cache**: 10.582 offline SAM masks cho Pascal VOC.
-- **COCO 2014 Baseline 80k**: Checkpoint chính thức 80.000 iters trên MS COCO 2014.
 - **VOC SAM-PCRE 20k**: Checkpoint huấn luyện End-to-End với SAM supervision (Raw Seg: 74.28%, CAM1: 76.99%).
 - **Pascal VOC 2012 Baseline 20k**: Checkpoint baseline ToCo/PCRE (CRF: 74.22%).
 - **PEFT-CSL Final**: Phương pháp PEFT LoRA + Confidence-Stratified Learning (CRF: 74.36%).
@@ -30,10 +29,6 @@ COMPLETED_CHECKPOINTS = {
     "sam_voc_train_aug_cache.tar.gz": {
         "path": "pretrained/checkpoints/sam_voc_train_aug_cache.tar.gz",
         "desc": "10.582 offline SAM mask cache cho VOC train_aug (~31.8 MB)",
-    },
-    "coco2014_model_iter_80000.pth": {
-        "path": "pretrained/checkpoints/coco2014_model_iter_80000.pth",
-        "desc": "Official MS COCO 2014 Baseline 80k checkpoint (~1.4 GB)",
     },
     "voc_sam_pcre_model_iter_20000.pth": {
         "path": "experiments/voc_sam_pcre/2026-11/train_voc_sam_pcre_22-23-55-49/checkpoints/model_iter_20000.pth",

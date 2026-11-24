@@ -199,7 +199,7 @@ fi
 echo ""
 echo ">>> [3/6] Thiết lập cấu trúc thư mục chuẩn..."
 mkdir -p dataset
-mkdir -p datasets/voc datasets/coco
+mkdir -p datasets/voc
 mkdir -p pretrained/checkpoints
 mkdir -p experiments
 echo "✓ Đã tạo đầy đủ các thư mục cần thiết."
@@ -275,7 +275,6 @@ if [ "$DOWNLOAD_CHECKPOINTS" -eq 1 ]; then
     mkdir -p pretrained/checkpoints
     
     CKPT_PAIRS=(
-        "coco2014_model_iter_80000.pth:pretrained/checkpoints/coco2014_model_iter_80000.pth"
         "voc_sam_pcre_model_iter_20000.pth:pretrained/checkpoints/voc_sam_pcre_model_iter_20000.pth"
         "voc_pcre_baseline_iter_20000.pth:pretrained/checkpoints/voc_pcre_baseline_iter_20000.pth"
         "peft_csl_final_ema.pth:pretrained/checkpoints/peft_csl_final_ema.pth"
@@ -303,7 +302,7 @@ if [ "$DOWNLOAD_CHECKPOINTS" -eq 1 ]; then
         fi
     done
 else
-    echo "💡 Mẹo: Muốn tải toàn bộ checkpoint của các mô hình đã hoàn tất (COCO 80k, VOC SAM 20k, PEFT...)?"
+    echo "💡 Mẹo: Muốn tải toàn bộ checkpoint của các mô hình đã hoàn tất (VOC SAM 20k, PEFT, Baseline...)?"
     echo "       Hãy chạy: ./ALL.sh --download-checkpoints"
 fi
 
@@ -373,19 +372,6 @@ if [ -d "$VOC_DIR/JPEGImages" ] && [ -d "$VOC_DIR/SegmentationClassAug" ]; then
     else
         echo "✓ Metadata datasets/voc đã đầy đủ."
     fi
-fi
-
-# MS COCO 2014
-if [ -d "dataset/COCO2014" ]; then
-    echo "✓ Đã tìm thấy thư mục dataset/COCO2014."
-    if [ ! -f "datasets/coco/val.txt" ] && [ -f "dataset/COCO2014/annotations/instances_val2014.json" ]; then
-        echo "Đang sinh metadata cho COCO 2014..."
-        $PYTHON scripts/prepare_coco.py || true
-    else
-        echo "✓ Metadata datasets/coco đã sẵn sàng."
-    fi
-else
-    echo "ℹ️ Bỏ qua dataset/COCO2014 (không bắt buộc tải nếu chỉ huấn luyện VOC/Paradigm 2)."
 fi
 
 # ------------------------------------------------------------------------------
