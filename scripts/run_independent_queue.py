@@ -103,18 +103,10 @@ def main():
     log("VOC SAM-PCRE Independent Ablation Queue Supervisor Started")
     log("Planned Stages:")
     log("  Stage 1: Method 1 (SAT-CR alone) -> experiments/voc_sam_sat_cr")
-    log("  Stage 2: Method 2 (SBF-Distill alone) -> experiments/voc_sam_sbf_distill")
     log("=" * 70)
 
     # Stage 1: SAT-CR alone
     run_stage("train_voc_sam_sat_cr.sh", "experiments/voc_sam_sat_cr", "Stage 1: SAT-CR")
-
-    # Cooldown between stages
-    log("Cooling down 60 seconds before Stage 2...")
-    time.sleep(60)
-
-    # Stage 2: SBF-Distill alone
-    run_stage("train_voc_sam_sbf_distill.sh", "experiments/voc_sam_sbf_distill", "Stage 2: SBF-Distill")
 
     log("=" * 70)
     log("ALL INDEPENDENT EXPERIMENTS COMPLETED SUCCESSFULLY!")

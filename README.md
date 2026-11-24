@@ -30,9 +30,8 @@ WSSS-PCRE/
 │   ├── sam_advanced_prompting_*/ # SAM Advanced Prompting (Negative points + Multi-mask disambiguation)
 │   ├── sam_clip_synergy_*/   # Kết hợp SAM + Zero-shot CLIP xác thực chống đồng xuất hiện
 │   ├── voc_sam_pcre/     # Huấn luyện toàn diện End-to-End PCRE với giám sát SAM (20.000 iters)
-│   ├── voc_sam_pcre_v2/  # Khung nâng cấp tích hợp SAT-CR và SBF-Distill
-│   ├── voc_sam_sat_cr/   # Thực nghiệm độc lập Stage 1: SAM-Affinity Token Contrastive
-│   └── voc_sam_sbf_distill/ # Thực nghiệm độc lập Stage 2: SAM Boundary-Focal Distillation
+│   ├── voc_sam_pcre_v2/  # Khung nâng cấp tích hợp SAT-CR
+│   └── voc_sam_sat_cr/   # Thực nghiệm độc lập Stage 1: SAM-Affinity Token Contrastive
 ├── model/                # Định nghĩa kiến trúc: ViT backbone, PAR (Pixel Affinity Refinement), CRME, CPE, Loss
 ├── pretrained/           # Thư mục chứa trọng số pretrained ImageNet ViT-B_16
 ├── scripts/              # Tập lệnh Python thực thi huấn luyện, supervisor hàng đợi GPU và chẩn đoán
@@ -43,9 +42,8 @@ WSSS-PCRE/
 ├── TRAIN.sh              # Kịch bản điều phối huấn luyện tự động các tiến trình còn thiếu
 ├── train.sh              # Kịch bản khởi chạy huấn luyện mặc định của tác giả gốc
 ├── train_voc_sam_pcre.sh # Kịch bản huấn luyện PCRE tích hợp SAM pseudo-labels
-├── train_voc_sam_pcre_v2.sh # Kịch bản huấn luyện đầy đủ Paradigm 2 (SAT-CR + SBF-Distill)
-├── train_voc_sam_sat_cr.sh  # Kịch bản huấn luyện riêng nhánh SAT-CR
-└── train_voc_sam_sbf_distill.sh # Kịch bản huấn luyện riêng nhánh SBF-Distill
+├── train_voc_sam_pcre_v2.sh # Kịch bản huấn luyện đầy đủ Paradigm 2
+└── train_voc_sam_sat_cr.sh  # Kịch bản huấn luyện riêng nhánh SAT-CR
 ```
 
 ---
@@ -121,7 +119,7 @@ Thư mục này đang thực hiện một chuỗi nghiên cứu và thử nghi�
 1. **Tái lập và thiết lập Baseline chuẩn (Benchmarking):**
    - Chạy lại mô hình PCRE chính quy từ bài báo CVPR 2025 trên **Pascal VOC 2012** (20.000 iterations) để làm chuẩn đối chứng tuyệt đối (74.22% CRF mIoU).
 2. **Nghiên cứu Can thiệp ở Bước Huấn Luyện (Training-Time Innovations):**
-   - Giải quyết vấn đề rò rỉ vùng kích hoạt của CAM sang nền bằng cách cải tiến cơ chế tạo nhãn giả (pseudo-label generation), tích hợp trực tiếp mặt nạ SAM vào quá trình huấn luyện End-to-End (VOC SAM-PCRE), và nhúng mặt nạ hình học từ SAM trực tiếp vào hàm mất mát (Token Contrastive Regularization SAT-CR & Boundary-Focal Distillation SBF-Distill).
+   - Giải quyết vấn đề rò rỉ vùng kích hoạt của CAM sang nền bằng cách cải tiến cơ chế tạo nhãn giả (pseudo-label generation), tích hợp trực tiếp mặt nạ SAM vào quá trình huấn luyện End-to-End (VOC SAM-PCRE), và nhúng mặt nạ hình học từ SAM trực tiếp vào hàm mất mát (Token Contrastive Regularization SAT-CR).
 3. **Nghiên cứu Can thiệp ở Bước Kiểm Thử / Hậu Xử Lý (Test-Time / Post-Processing Refinement):**
    - Khai thác sức mạnh Zero-Shot của **Segment Anything Model (SAM)** và **CLIP** để tinh chỉnh đường biên và phân định ngữ nghĩa cho các dự đoán phân đoạn từ mô hình đã huấn luyện.
    - Phát triển các kỹ thuật kích hoạt điểm thông minh (Medial Axis Skeleton Prompting), bảo vệ ngữ cảnh phi xói mòn (Non-Erosive Context Protection), phân nhánh 3 hình thái cấu trúc (Tripartite Branching), và cổng màu gradient (Color-Gradient Gating).
@@ -145,7 +143,6 @@ Dưới đây là danh sách các phương pháp đã hoàn thành và đạt hi
 | 6 | **VOC SAM-PCRE (Full Retraining 20k iters)** | **Train** | Tái huấn luyện toàn bộ mô hình end-to-end 20.000 bước sử dụng SAM pseudo-label thay thế CAM target. | **Raw Seg: 74.28%<br>CAM1: 76.99%** | <span style="color:green">**+0.49**</span> *(so với raw baseline)* | Hoàn thành *(Train tốt nhất)* |
 | **III**| **CÁC PHƯƠNG PHÁP ĐANG TRIỂN KHAI (IN-PROGRESS INNOVATIONS)** | | | | | |
 | 7 | **Paradigm 2 - Stage 1: SAT-CR** | **Train** | Làm sạch ma trận patch-token affinity (aff_mask) trong ViT Backbone dựa trên độ thuần khiết của SAM patch. | *Sẵn sàng chạy* | — | Đang trong hàng đợi |
-| 8 | **Paradigm 2 - Stage 2: SBF-Distill** | **Train** | Trọng số hóa hàm mất mát phân đoạn CE bằng dải Gaussian làm mịn quanh đường biên của SAM (alpha=2.0). | *Đang chờ GPU* | — | Đang trong hàng đợi |
 
 ---
 
@@ -171,7 +168,7 @@ flowchart TD
     A -->|Hoàn thành 100%| C["Training-Time Inventions (Full SAM-PCRE 20k)"]
     B -->|Đạt đỉnh 75.97% mIoU| D["Đã hoàn tất đánh giá trên toàn bộ 1.449 ảnh VOC Val"]
     C -->|Hoàn tất 20k iters| E["Mô hình VOC SAM-PCRE (Raw: 74.28%)"]
-    C -->|Đang trong hàng đợi supervisor| F["Paradigm 2 Ablation Queue (SAT-CR & SBF-Distill)"]
+    C -->|Đang trong hàng đợi supervisor| F["Paradigm 2 Ablation Queue (SAT-CR)"]
 ```
 
 1. **Các tác vụ đã hoàn thành 100%:**
@@ -180,12 +177,11 @@ flowchart TD
    - Phương pháp huấn luyện đạt hiệu quả đột phá: Huấn luyện toàn diện End-to-End VOC SAM-PCRE 20k (+0.49 pp raw mIoU, CAM1 đạt 76.99%).
    - Huấn luyện End-to-End VOC SAM-PCRE (20.000 iters) đã hoàn thành vào rạng sáng ngày **23/11/2026** (kết quả ghi nhận tại `experiments/voc_sam_pcre/live_run.log`).
 2. **Tiến trình đang chạy ngầm (Active Queue):**
-   - Bộ điều phối hàng đợi độc lập `scripts/run_independent_queue.py` (PID `342111`) đang chạy để thực thi tuần tự 2 nhánh nghiên cứu của **Paradigm 2**:
+   - Bộ điều phối hàng đợi độc lập `scripts/run_independent_queue.py` (PID `342111`) đang chạy để thực thi nhánh nghiên cứu của **Paradigm 2**:
      - **Giai đoạn 1:** `train_voc_sam_sat_cr.sh` (SAT-CR đơn lẻ) $\rightarrow$ lưu vào `experiments/voc_sam_sat_cr/`.
-     - **Giai đoạn 2:** `train_voc_sam_sbf_distill.sh` (SBF-Distill đơn lẻ) $\rightarrow$ lưu vào `experiments/voc_sam_sbf_distill/`.
    - **Tình trạng tài nguyên:** Tiến trình supervisor đang thăm dò và chờ GPU có tối thiểu 16.000 MiB VRAM trống để tự động kích hoạt quá trình huấn luyện mà không xung đột với các tiến trình khác trên hệ thống.
 3. **Kế hoạch tiếp theo (Planned Work):**
-   - Hoàn tất kiểm thử và phân tích kết quả của hai nhánh độc lập thuộc Paradigm 2 (SAT-CR và SBF-Distill) trên Pascal VOC 2012.
+   - Hoàn tất kiểm thử và phân tích kết quả của nhánh độc lập SAT-CR trên Pascal VOC 2012.
 
 ---
 
@@ -230,7 +226,6 @@ Kịch bản này tự động phát hiện và thực thi tuần tự các giai
 
 # Hoặc chạy riêng lẻ từng giai đoạn cụ thể:
 ./TRAIN.sh --stage 1       # Stage 1: SAT-CR
-./TRAIN.sh --stage 2       # Stage 2: SBF-Distill
 ./TRAIN.sh --stage 3       # Stage 3: Full Paradigm 2
 ```
 

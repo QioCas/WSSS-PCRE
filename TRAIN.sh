@@ -3,8 +3,7 @@
 # TRAIN.sh - Kịch bản điều phối huấn luyện tự động cho các tiến trình chưa xong
 # Quản lý và thực thi tuần tự các thực nghiệm Pascal VOC:
 #   - Giai đoạn 1: SAT-CR (SAM-Affinity Token Contrastive Regularization)
-#   - Giai đoạn 2: SBF-Distill (SAM-Guided Boundary-Focal Density Distillation)
-#   - Giai đoạn 3: Paradigm 2 Full Synergy (SAT-CR + SBF-Distill kết hợp)
+#   - Giai đoạn 3: Paradigm 2 Full Synergy (Tích hợp SAT-CR v2)
 # ==============================================================================
 
 set -euo pipefail
@@ -27,9 +26,8 @@ show_help() {
     echo "Cách sử dụng: ./TRAIN.sh [TÙY CHỌN]"
     echo ""
     echo "Tùy chọn:"
-    echo "  --all            (Mặc định) Chạy tuần tự tất cả các tiến trình VOC chưa hoàn thành (Stages 1, 2, 3)."
+    echo "  --all            (Mặc định) Chạy tuần tự tất cả các tiến trình VOC chưa hoàn thành (Stages 1, 3)."
     echo "  --stage 1        Chỉ chạy Stage 1: SAT-CR (experiments/voc_sam_sat_cr)"
-    echo "  --stage 2        Chỉ chạy Stage 2: SBF-Distill (experiments/voc_sam_sbf_distill)"
     echo "  --stage 3        Chỉ chạy Stage 3: Full Paradigm 2 (experiments/voc_sam_pcre_v2)"
     echo "  --status         Kiểm tra trạng thái của từng giai đoạn (Đã xong / Chưa xong)"
     echo "  --wait           Tự động chờ GPU có đủ VRAM trống (>= 16 GB) thay vì thoát nếu bận"
@@ -130,14 +128,6 @@ show_status() {
         echo "  [⌛ CHƯA CHẠY] Stage 1 (SAT-CR): Cần chạy train_voc_sam_sat_cr.sh"
     fi
 
-    # Check Stage 2
-    local s2_ckpt="experiments/voc_sam_sbf_distill/checkpoints/model_iter_20000.pth"
-    if [ -f "$s2_ckpt" ]; then
-        echo "  [✓ HOÀN THÀNH] Stage 2 (SBF-Distill): $s2_ckpt"
-    else
-        echo "  [⌛ CHƯA CHẠY] Stage 2 (SBF-Distill): Cần chạy train_voc_sam_sbf_distill.sh"
-    fi
-
     # Check Stage 3
     local s3_ckpt="experiments/voc_sam_pcre_v2/checkpoints/model_iter_20000.pth"
     if [ -f "$s3_ckpt" ]; then
@@ -214,12 +204,8 @@ case "$MODE" in
         run_stage "Stage 1: SAT-CR" "train_voc_sam_sat_cr.sh" \
             "experiments/voc_sam_sat_cr/checkpoints/model_iter_20000.pth" "experiments/voc_sam_sat_cr"
         ;;
-    stage_2)
-        run_stage "Stage 2: SBF-Distill" "train_voc_sam_sbf_distill.sh" \
-            "experiments/voc_sam_sbf_distill/checkpoints/model_iter_20000.pth" "experiments/voc_sam_sbf_distill"
-        ;;
     stage_3)
-        run_stage "Stage 3: Full Paradigm 2 (SAT-CR + SBF-Distill)" "train_voc_sam_pcre_v2.sh" \
+        run_stage "Stage 3: Full Paradigm 2" "train_voc_sam_pcre_v2.sh" \
             "experiments/voc_sam_pcre_v2/checkpoints/model_iter_20000.pth" "experiments/voc_sam_pcre_v2"
         ;;
     all)
@@ -227,10 +213,7 @@ case "$MODE" in
         run_stage "Stage 1: SAT-CR" "train_voc_sam_sat_cr.sh" \
             "experiments/voc_sam_sat_cr/checkpoints/model_iter_20000.pth" "experiments/voc_sam_sat_cr"
         
-        run_stage "Stage 2: SBF-Distill" "train_voc_sam_sbf_distill.sh" \
-            "experiments/voc_sam_sbf_distill/checkpoints/model_iter_20000.pth" "experiments/voc_sam_sbf_distill"
-        
-        run_stage "Stage 3: Full Paradigm 2 (SAT-CR + SBF-Distill)" "train_voc_sam_pcre_v2.sh" \
+        run_stage "Stage 3: Full Paradigm 2" "train_voc_sam_pcre_v2.sh" \
             "experiments/voc_sam_pcre_v2/checkpoints/model_iter_20000.pth" "experiments/voc_sam_pcre_v2"
         ;;
 esac
