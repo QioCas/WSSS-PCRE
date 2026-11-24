@@ -121,7 +121,7 @@ Thư mục này đang thực hiện một chuỗi nghiên cứu và thử nghi�
 1. **Tái lập và thiết lập Baseline chuẩn (Benchmarking):**
    - Chạy lại mô hình PCRE chính quy từ bài báo CVPR 2025 trên **Pascal VOC 2012** (20.000 iterations) để làm chuẩn đối chứng tuyệt đối (74.22% CRF mIoU).
 2. **Nghiên cứu Can thiệp ở Bước Huấn Luyện (Training-Time Innovations):**
-   - Giải quyết vấn đề rò rỉ vùng kích hoạt của CAM sang nền bằng cách cải tiến cơ chế tạo nhãn giả (pseudo-label generation), tích hợp trực tiếp mặt nạ SAM vào quá trình huấn luyện End-to-End (VOC SAM-PCRE), phân tách tần số biên và ngữ nghĩa (FBSD), và nhúng mặt nạ hình học từ SAM trực tiếp vào hàm mất mát (Token Contrastive Regularization SAT-CR & Boundary-Focal Distillation SBF-Distill).
+   - Giải quyết vấn đề rò rỉ vùng kích hoạt của CAM sang nền bằng cách cải tiến cơ chế tạo nhãn giả (pseudo-label generation), tích hợp trực tiếp mặt nạ SAM vào quá trình huấn luyện End-to-End (VOC SAM-PCRE), và nhúng mặt nạ hình học từ SAM trực tiếp vào hàm mất mát (Token Contrastive Regularization SAT-CR & Boundary-Focal Distillation SBF-Distill).
 3. **Nghiên cứu Can thiệp ở Bước Kiểm Thử / Hậu Xử Lý (Test-Time / Post-Processing Refinement):**
    - Khai thác sức mạnh Zero-Shot của **Segment Anything Model (SAM)** và **CLIP** để tinh chỉnh đường biên và phân định ngữ nghĩa cho các dự đoán phân đoạn từ mô hình đã huấn luyện.
    - Phát triển các kỹ thuật kích hoạt điểm thông minh (Medial Axis Skeleton Prompting), bảo vệ ngữ cảnh phi xói mòn (Non-Erosive Context Protection), phân nhánh 3 hình thái cấu trúc (Tripartite Branching), và cổng màu gradient (Color-Gradient Gating).
@@ -143,10 +143,9 @@ Dưới đây là danh sách các phương pháp đã hoàn thành và đạt hi
 | 5 | **SAM + CLIP Synergy** | **Test** | Lấy kết quả từ SAM Advanced Prompting kết hợp Zero-shot CLIP để xác thực và loại bỏ nhầm lẫn đồng xuất hiện. | **75.89%** | <span style="color:green">**+1.67**</span> | Hoàn thành |
 | **II** | **CÁC PHƯƠNG PHÁP CAN THIỆP BƯỚC HUẤN LUYỆN (TRAINING-TIME INNOVATIONS)** | | | | | |
 | 6 | **VOC SAM-PCRE (Full Retraining 20k iters)** | **Train** | Tái huấn luyện toàn bộ mô hình end-to-end 20.000 bước sử dụng SAM pseudo-label thay thế CAM target. | **Raw Seg: 74.28%<br>CAM1: 76.99%** | <span style="color:green">**+0.49**</span> *(so với raw baseline)* | Hoàn thành *(Train tốt nhất)* |
-| 7 | **FBSD (Frequency Boundary & Semantic Decoupling)** | **Train** | Fine-tune decoder 2.000 bước với cơ chế phân tách tần số biên và ngữ nghĩa. | **Raw: 73.79%<br>CRF: 74.26%** | <span style="color:green">**+0.04**</span> | Hoàn thành |
 | **III**| **CÁC PHƯƠNG PHÁP ĐANG TRIỂN KHAI (IN-PROGRESS INNOVATIONS)** | | | | | |
-| 8 | **Paradigm 2 - Stage 1: SAT-CR** | **Train** | Làm sạch ma trận patch-token affinity (aff_mask) trong ViT Backbone dựa trên độ thuần khiết của SAM patch. | *Sẵn sàng chạy* | — | Đang trong hàng đợi |
-| 9 | **Paradigm 2 - Stage 2: SBF-Distill** | **Train** | Trọng số hóa hàm mất mát phân đoạn CE bằng dải Gaussian làm mịn quanh đường biên của SAM (alpha=2.0). | *Đang chờ GPU* | — | Đang trong hàng đợi |
+| 7 | **Paradigm 2 - Stage 1: SAT-CR** | **Train** | Làm sạch ma trận patch-token affinity (aff_mask) trong ViT Backbone dựa trên độ thuần khiết của SAM patch. | *Sẵn sàng chạy* | — | Đang trong hàng đợi |
+| 8 | **Paradigm 2 - Stage 2: SBF-Distill** | **Train** | Trọng số hóa hàm mất mát phân đoạn CE bằng dải Gaussian làm mịn quanh đường biên của SAM (alpha=2.0). | *Đang chờ GPU* | — | Đang trong hàng đợi |
 
 ---
 
@@ -161,7 +160,6 @@ Các phương pháp can thiệp ở bước kiểm thử đem lại mức tăng 
 
 ### 5.2. Hướng Đột Phá Training-Time (End-to-End SAM-PCRE)
 - **VOC SAM-PCRE Full Training (74.28% Raw mIoU):** Huấn luyện lại từ đầu 20.000 bước với SAM pseudo-labels giúp mô hình đạt raw mIoU (trước khi áp dụng DenseCRF) lên tới **74.28%**, vượt trội so với raw baseline (73.79%) tới **+0.49 điểm phần trăm**, đồng thời CAM1 đạt đỉnh **76.99%**.
-- **FBSD (74.26% CRF mIoU):** Phân tách tần số cao (đường biên hình học) và tần số thấp (ngữ nghĩa nội vùng) trên decoder, giúp cải thiện đường biên dự đoán (+0.04 pp).
 
 ---
 
@@ -170,7 +168,7 @@ Các phương pháp can thiệp ở bước kiểm thử đem lại mức tăng 
 ```mermaid
 flowchart TD
     A["Baseline PCRE (VOC 20k)"] -->|Hoàn thành 100%| B["Test-Time Post-Processing (SCSR / HMP-NEP / GTBF / AdvPrompt)"]
-    A -->|Hoàn thành 100%| C["Training-Time Inventions (Full SAM-PCRE 20k / FBSD)"]
+    A -->|Hoàn thành 100%| C["Training-Time Inventions (Full SAM-PCRE 20k)"]
     B -->|Đạt đỉnh 75.97% mIoU| D["Đã hoàn tất đánh giá trên toàn bộ 1.449 ảnh VOC Val"]
     C -->|Hoàn tất 20k iters| E["Mô hình VOC SAM-PCRE (Raw: 74.28%)"]
     C -->|Đang trong hàng đợi supervisor| F["Paradigm 2 Ablation Queue (SAT-CR & SBF-Distill)"]
@@ -179,7 +177,7 @@ flowchart TD
 1. **Các tác vụ đã hoàn thành 100%:**
    - Baseline Pascal VOC 2012 (20.000 iters) đạt 74.22% CRF mIoU.
    - Toàn bộ chuỗi thực nghiệm hậu xử lý Test-time (SCSR, HMP-NEP, GTBF-CAMR, SAM Advanced Prompting, SAM-CLIP Synergy) trên 1.449 ảnh VOC Val (tất cả đều vượt trội baseline từ +1.43 đến +1.75 pp).
-   - Các phương pháp huấn luyện nâng cao đạt hiệu quả vượt chuẩn: Huấn luyện toàn diện End-to-End VOC SAM-PCRE 20k (+0.49 pp raw mIoU) và FBSD (+0.04 pp CRF mIoU).
+   - Phương pháp huấn luyện đạt hiệu quả đột phá: Huấn luyện toàn diện End-to-End VOC SAM-PCRE 20k (+0.49 pp raw mIoU, CAM1 đạt 76.99%).
    - Huấn luyện End-to-End VOC SAM-PCRE (20.000 iters) đã hoàn thành vào rạng sáng ngày **23/11/2026** (kết quả ghi nhận tại `experiments/voc_sam_pcre/live_run.log`).
 2. **Tiến trình đang chạy ngầm (Active Queue):**
    - Bộ điều phối hàng đợi độc lập `scripts/run_independent_queue.py` (PID `342111`) đang chạy để thực thi tuần tự 2 nhánh nghiên cứu của **Paradigm 2**:

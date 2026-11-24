@@ -277,7 +277,6 @@ if [ "$DOWNLOAD_CHECKPOINTS" -eq 1 ]; then
     CKPT_PAIRS=(
         "voc_sam_pcre_model_iter_20000.pth:pretrained/checkpoints/voc_sam_pcre_model_iter_20000.pth"
         "voc_pcre_baseline_iter_20000.pth:pretrained/checkpoints/voc_pcre_baseline_iter_20000.pth"
-        "fbsd_final_ema.pth:pretrained/checkpoints/fbsd_final_ema.pth"
     )
 
     for item in "${CKPT_PAIRS[@]}"; do
@@ -300,7 +299,7 @@ if [ "$DOWNLOAD_CHECKPOINTS" -eq 1 ]; then
         fi
     done
 else
-    echo "💡 Mẹo: Muốn tải toàn bộ checkpoint của các mô hình VOC đã hoàn tất (VOC SAM 20k, Baseline 20k, FBSD...)?"
+    echo "💡 Mẹo: Muốn tải toàn bộ checkpoint của các mô hình VOC đã hoàn tất (VOC SAM 20k, Baseline 20k...)?"
     echo "       Hãy chạy: ./ALL.sh --download-checkpoints"
 fi
 

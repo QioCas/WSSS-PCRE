@@ -20,7 +20,6 @@ Trọng số tiền huấn luyện và các checkpoint kết quả hoàn chỉnh
 - **SAM VOC Train Aug Cache**: 10.582 offline SAM masks cho Pascal VOC.
 - **VOC SAM-PCRE 20k**: Checkpoint huấn luyện End-to-End với SAM supervision (Raw Seg: 74.28%, CAM1: 76.99%).
 - **Pascal VOC 2012 Baseline 20k**: Checkpoint baseline ToCo/PCRE (CRF: 74.22%).
-- **FBSD Final**: Phương pháp Frequency Boundary & Semantic Decoupling (CRF: 74.26%).
 """
 
 COMPLETED_CHECKPOINTS = {
@@ -35,10 +34,6 @@ COMPLETED_CHECKPOINTS = {
     "voc_pcre_baseline_iter_20000.pth": {
         "path": "experiments/pcre_sat_20261117_200400_39e382/baseline/checkpoints/model_iter_00020000.pth",
         "desc": "PASCAL VOC 2012 Baseline 20k checkpoint (CRF: 74.22%) (~632 MB)",
-    },
-    "fbsd_final_ema.pth": {
-        "path": "experiments/fbsd_decoder_training_20261121/checkpoints/model_fbsd_final_ema.pth",
-        "desc": "Frequency Boundary & Semantic Decoupling (FBSD) Checkpoint (CRF: 74.26%) (~632 MB)",
     },
 }
 
