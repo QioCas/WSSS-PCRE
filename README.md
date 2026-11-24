@@ -192,28 +192,22 @@ Dưới đây là danh sách đầy đủ tất cả các thực nghiệm đã �
 | STT | Tên phương pháp | Bước can thiệp | Mô tả tóm tắt cơ chế | mIoU đạt được (%) | $\Delta$ vs Baseline (pp) | Trạng thái |
 | :---: | :--- | :---: | :--- | :---: | :---: | :---: |
 | **0** | **Baseline PCRE (VOC 20k)** | **Train** | Baseline chuẩn từ bài báo gốc CVPR 2025 (ViT-B, 20.000 bước, seed 0). | **Raw: 73.79%<br>CRF: 74.22%** | **0.00** *(Mốc chuẩn)* | Hoàn thành |
-| - | **Baseline PCRE (COCO 80k)** | **Train** | Chạy 80.000 bước phân tán trên MS COCO 2014 (Validation online: Seg 30.78%, CAM1 36.10%; đánh giá chính thức multi-scale + CRF sẽ được thực hiện sau). | **Seg: 30.78%<br>CAM1: 36.10%** | — | Hoàn thành |
 | **I** | **CÁC PHƯƠNG PHÁP CAN THIỆP BƯỚC KIỂM THỬ (TEST-TIME / POST-PROCESSING)** | | | | | |
 | 1 | **SCSR (SAM-CAM Consensus Semantic Refinement)** | **Test** | Peak Point Prompt (EDT) + Box Prompt (padding 8px) + Lọc đồng thuận SAM (Score>0.85, IoU>0.65) + Cắt tỉa biên. | **75.66%** | <span style="color:green">**+1.43**</span> | Hoàn thành |
 | 2 | **HMP-NEP (Hierarchical Multi-Prompt Part-Whole SAM)** | **Test** | Prompt đa điểm trục xương sống (Medial Axis) + Bảo vệ phi xói mòn (NEP) chống mất mát các lớp articulated (person, bike, table). | **75.70%** | <span style="color:green">**+1.48**</span> | Hoàn thành |
 | 3 | **GTBF-CAMR (Geometric-Topological Boundary Fusion)** | **Test** | Phân nhánh 3 hình thái (Hollow: chỉ điểm, Composite: NEP, Solid: Box+Trim) + Lọc biên sai biệt màu RGB + Vá lỗ rỗng tô pô. | **75.85%** | <span style="color:green">**+1.63**</span> | Hoàn thành |
-| 4 | **PEFT-CSL + GTBF Synergy** | **Train + Test** | Mô hình huấn luyện bằng PEFT-CSL kết hợp tinh chỉnh hậu xử lý bằng thuật toán hình học GTBF. | **75.88%** | <span style="color:green">**+1.66**</span> | Hoàn thành |
-| 5 | **SAM Advanced Prompting** | **Test** | Tinh chỉnh trên PEFT-CSL bằng Negative Point Prompts để tách vật thể dính nhau + Giải quyết đa nghĩa mặt nạ SAM. | **75.97%** | <span style="color:green">**+1.75**</span> | Hoàn thành *(Đỉnh cao nhất)* |
-| 6 | **SAM + CLIP Synergy** | **Test** | Lấy kết quả từ SAM Advanced Prompting kết hợp Zero-shot CLIP để xác thực và loại bỏ nhầm lẫn đồng xuất hiện. | **75.89%** | <span style="color:green">**+1.67**</span> | Hoàn thành |
-| 7 | **Two-Model Ensemble** | **Test** | Kết hợp phân phối xác suất dự đoán của mô hình Baseline và Adaptive Consensus. | **74.32%** | <span style="color:green">**+0.10**</span> | Hoàn thành |
+| 4 | **SAM Advanced Prompting** | **Test** | Tinh chỉnh bằng Negative Point Prompts để tách vật thể dính nhau + Giải quyết đa nghĩa mặt nạ SAM. | **75.97%** | <span style="color:green">**+1.75**</span> | Hoàn thành *(Đỉnh cao nhất)* |
+| 5 | **SAM + CLIP Synergy** | **Test** | Lấy kết quả từ SAM Advanced Prompting kết hợp Zero-shot CLIP để xác thực và loại bỏ nhầm lẫn đồng xuất hiện. | **75.89%** | <span style="color:green">**+1.67**</span> | Hoàn thành |
 | **II** | **CÁC PHƯƠNG PHÁP CAN THIỆP BƯỚC HUẤN LUYỆN (TRAINING-TIME INNOVATIONS)** | | | | | |
-| 8 | **PCRE + SAT (Self-Adaptive Thresholding)** | **Train** | Chuẩn hóa điểm kích hoạt CAM thích nghi (FreeMatch-style EMA theo từng lớp) áp dụng trước PAR. | **Raw: 72.96%<br>CRF: 73.44%** | <span style="color:red">-0.78</span> | Hoàn thành |
-| 9 | **Adaptive Consensus Repair** | **Train** | Hiệu chỉnh lịch warm-up và sửa cơ chế consensus thresholding cho các lớp yếu. | **Raw: 73.15%<br>CRF: 73.72%** | <span style="color:red">-0.51</span> | Hoàn thành |
-| 10 | **Decoder Self-Training (Raw vs CRF Teacher)** | **Train** | Đóng băng ViT backbone, chỉ fine-tune ASPP decoder 3.000 bước bằng pseudo-label từ teacher và loss KL. | **Raw Teacher: 74.19%<br>CRF Teacher: 74.20%** | <span style="color:red">-0.03</span> | Hoàn thành |
-| 11 | **Representation Consistency & SAM Pseudo-Label** | **Train** | Mở 2 block ViT cuối + decoder, 4.000 bước, học tính bất biến weak/strong view kết hợp nhãn đề xuất từ SAM. | **Last2 Cons: 74.07%<br>Last2 SAM: 74.11%** | <span style="color:red">-0.12</span> | Hoàn thành |
-| 12 | **Precision Residual Head & Negative Filtering** | **Train** | Head residual zero-init đóng băng backbone; chắt lọc negative prototypes phủ định lỗi sai lầm. | **A1 Control: 74.27%<br>Detail Residual: 74.29%** | <span style="color:green">**+0.06**</span> | Hoàn thành |
-| 13 | **FBSD (Frequency Boundary & Semantic Decoupling)** | **Train** | Fine-tune decoder 2.000 bước với cơ chế phân tách tần số biên và ngữ nghĩa. | **Raw: 73.79%<br>CRF: 74.26%** | <span style="color:green">**+0.03**</span> | Hoàn thành |
-| 14 | **USRC (Uncertainty-Guided Selective Rectification)** | **Train** | Đánh giá class risk profile, áp dụng loss chọn lọc dựa trên độ bất định. | **Raw: 73.73%<br>CRF: 74.17%** | <span style="color:red">-0.05</span> | Hoàn thành |
-| 15 | **CSL-SoftMask (Confidence-Stratified Learning)** | **Train** | Phân tầng độ tin cậy của nhãn giả và huấn luyện mềm (soft-mask supervision). | **Raw: 73.87%<br>CRF: 74.32%** | <span style="color:green">**+0.10**</span> | Hoàn thành |
-| 16 | **PEFT-CSL (LoRA ViT + CSL)** | **Train** | Gắn LoRA adapters vào các tầng Attention của ViT backbone, kết hợp hàm mất mát CSL. | **Raw: 73.89%<br>CRF: 74.36%** | <span style="color:green">**+0.13**</span> | Hoàn thành *(Mô hình train tốt nhất)* |
-| 17 | **VOC SAM-PCRE (Full Retraining 20k iters)** | **Train** | Tái huấn luyện toàn bộ mô hình end-to-end 20.000 bước sử dụng SAM pseudo-label thay thế CAM target. | **Raw Seg: 74.28%<br>CAM1: 76.99%** | <span style="color:green">**+0.49**</span> *(so với raw baseline)* | Hoàn thành |
-| 18 | **Paradigm 2 - Stage 1: SAT-CR** | **Train** | Làm sạch ma trận patch-token affinity (aff_mask) trong ViT Backbone dựa trên độ thuần khiết của SAM patch. | *Đang chờ GPU* | — | Đang trong hàng đợi |
-| 19 | **Paradigm 2 - Stage 2: SBF-Distill** | **Train** | Trọng số hóa hàm mất mát phân đoạn CE bằng dải Gaussian làm mịn quanh đường biên của SAM (alpha=2.0). | *Đang chờ GPU* | — | Đang trong hàng đợi |
+| 6 | **VOC SAM-PCRE (Full Retraining 20k iters)** | **Train** | Tái huấn luyện toàn bộ mô hình end-to-end 20.000 bước sử dụng SAM pseudo-label thay thế CAM target. | **Raw Seg: 74.28%<br>CAM1: 76.99%** | <span style="color:green">**+0.49**</span> *(so với raw baseline)* | Hoàn thành *(Train tốt nhất)* |
+| 7 | **FBSD (Frequency Boundary & Semantic Decoupling)** | **Train** | Fine-tune decoder 2.000 bước với cơ chế phân tách tần số biên và ngữ nghĩa. | **Raw: 73.79%<br>CRF: 74.26%** | <span style="color:green">**+0.04**</span> | Hoàn thành |
+| 8 | **Decoder Self-Training (Raw vs CRF Teacher)** | **Train** | Đóng băng ViT backbone, chỉ fine-tune ASPP decoder 3.000 bước bằng pseudo-label từ teacher và loss KL. | **Raw Teacher: 74.19%<br>CRF Teacher: 74.20%** | <span style="color:red">-0.02</span> | Hoàn thành |
+| 9 | **USRC (Uncertainty-Guided Selective Rectification)** | **Train** | Đánh giá class risk profile, áp dụng loss chọn lọc dựa trên độ bất định. | **Raw: 73.73%<br>CRF: 74.17%** | <span style="color:red">-0.05</span> | Hoàn thành |
+| 10 | **Representation Consistency & SAM Pseudo-Label** | **Train** | Mở 2 block ViT cuối + decoder, 4.000 bước, học tính bất biến weak/strong view kết hợp nhãn đề xuất từ SAM. | **Last2 Cons: 74.07%<br>Last2 SAM: 74.11%** | <span style="color:red">-0.11</span> | Hoàn thành |
+| 11 | **Adaptive Consensus Repair** | **Train** | Hiệu chỉnh lịch warm-up và sửa cơ chế consensus thresholding cho các lớp yếu. | **Raw: 73.15%<br>CRF: 73.72%** | <span style="color:red">-0.50</span> | Hoàn thành |
+| 12 | **PCRE + SAT (Self-Adaptive Thresholding)** | **Train** | Chuẩn hóa điểm kích hoạt CAM thích nghi (FreeMatch-style EMA theo từng lớp) áp dụng trước PAR. | **Raw: 72.96%<br>CRF: 73.44%** | <span style="color:red">-0.78</span> | Hoàn thành |
+| 13 | **Paradigm 2 - Stage 1: SAT-CR** | **Train** | Làm sạch ma trận patch-token affinity (aff_mask) trong ViT Backbone dựa trên độ thuần khiết của SAM patch. | *Sẵn sàng chạy* | — | Đang trong hàng đợi |
+| 14 | **Paradigm 2 - Stage 2: SBF-Distill** | **Train** | Trọng số hóa hàm mất mát phân đoạn CE bằng dải Gaussian làm mịn quanh đường biên của SAM (alpha=2.0). | *Đang chờ GPU* | — | Đang trong hàng đợi |
 
 ---
 
@@ -226,9 +220,9 @@ Các phương pháp can thiệp ở bước kiểm thử đem lại mức tăng 
 - **HMP-NEP (75.70% mIoU, +1.48 pp):** Đột phá với cơ chế Non-Erosive Context Protection, đảo ngược hiện tượng sụt giảm recall của các lớp phức tạp.
 - **SCSR (75.66% mIoU, +1.43 pp):** Vượt qua mốc công bố 75.5% trong bài báo gốc CVPR 2025 với tốc độ xử lý nhanh (~11 ảnh/giây).
 
-### 5.2. Hướng Đột Phá Training-Time (PEFT-CSL & End-to-End SAM-PCRE)
-- **PEFT-CSL (74.36% CRF mIoU):** Bằng cách giữ phần lớn trọng số ViT đã được huấn luyện tốt và chỉ cập nhật các adapter LoRA kết hợp hàm mất mát phân tầng độ tin cậy CSL, mô hình hạn chế hiện tượng trôi kiến thức (catastrophic forgetting) và cải thiện độ chuẩn xác của nhãn giả.
+### 5.2. Hướng Đột Phá Training-Time (End-to-End SAM-PCRE)
 - **VOC SAM-PCRE Full Training (74.28% Raw mIoU):** Huấn luyện lại từ đầu 20.000 bước với SAM pseudo-labels giúp mô hình đạt raw mIoU (trước khi áp dụng DenseCRF) lên tới **74.28%**, vượt trội so với raw baseline (73.79%) tới **+0.49 điểm phần trăm**, đồng thời CAM1 đạt đỉnh **76.99%**.
+- **FBSD (74.26% CRF mIoU):** Phân tách tần số cao (đường biên hình học) và tần số thấp (ngữ nghĩa nội vùng) trên decoder, giúp cải thiện đường biên dự đoán (+0.04 pp).
 
 ---
 
@@ -236,10 +230,10 @@ Các phương pháp can thiệp ở bước kiểm thử đem lại mức tăng 
 
 ```mermaid
 flowchart TD
-    A["Baseline PCRE (VOC 20k / COCO 80k)"] -->|Hoàn thành 100%| B["Test-Time Post-Processing (SCSR / HMP-NEP / GTBF / AdvPrompt)"]
-    A -->|Hoàn thành 100%| C["Training-Time Inventions (CSL / PEFT / Full SAM-PCRE 20k)"]
+    A["Baseline PCRE (VOC 20k)"] -->|Hoàn thành 100%| B["Test-Time Post-Processing (SCSR / HMP-NEP / GTBF / AdvPrompt)"]
+    A -->|Hoàn thành 100%| C["Training-Time Inventions (Full SAM-PCRE 20k / FBSD / Self-Train)"]
     B -->|Đạt đỉnh 75.97% mIoU| D["Đã hoàn tất đánh giá trên toàn bộ 1.449 ảnh VOC Val"]
-    C -->|Hoàn tất 20k iters sáng 23/11| E["Mô hình VOC SAM-PCRE (Raw: 74.28%)"]
+    C -->|Hoàn tất 20k iters| E["Mô hình VOC SAM-PCRE (Raw: 74.28%)"]
     C -->|Đang trong hàng đợi supervisor| F["Paradigm 2 Ablation Queue (SAT-CR & SBF-Distill)"]
 ```
 

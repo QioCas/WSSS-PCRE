@@ -20,8 +20,6 @@ Trọng số tiền huấn luyện và các checkpoint kết quả hoàn chỉnh
 - **SAM VOC Train Aug Cache**: 10.582 offline SAM masks cho Pascal VOC.
 - **VOC SAM-PCRE 20k**: Checkpoint huấn luyện End-to-End với SAM supervision (Raw Seg: 74.28%, CAM1: 76.99%).
 - **Pascal VOC 2012 Baseline 20k**: Checkpoint baseline ToCo/PCRE (CRF: 74.22%).
-- **PEFT-CSL Final**: Phương pháp PEFT LoRA + Confidence-Stratified Learning (CRF: 74.36%).
-- **CSL SoftMask Final**: Phương pháp phân tầng độ tin cậy SoftMask (CRF: 74.32%).
 - **FBSD Final**: Phương pháp Frequency Boundary & Semantic Decoupling (CRF: 74.26%).
 """
 
@@ -37,14 +35,6 @@ COMPLETED_CHECKPOINTS = {
     "voc_pcre_baseline_iter_20000.pth": {
         "path": "experiments/pcre_sat_20261117_200400_39e382/baseline/checkpoints/model_iter_00020000.pth",
         "desc": "PASCAL VOC 2012 Baseline 20k checkpoint (CRF: 74.22%) (~632 MB)",
-    },
-    "peft_csl_final_ema.pth": {
-        "path": "experiments/peft_csl_training_20261121/checkpoints/model_peft_csl_final_ema.pth",
-        "desc": "PEFT (LoRA) + CSL Training Checkpoint (CRF: 74.36%) (~659 MB)",
-    },
-    "csl_softmask_final_ema.pth": {
-        "path": "experiments/csl_softmask_training_20261121/checkpoints/model_csl_final_ema.pth",
-        "desc": "Confidence-Stratified Learning (CSL) SoftMask Checkpoint (CRF: 74.32%) (~632 MB)",
     },
     "fbsd_final_ema.pth": {
         "path": "experiments/fbsd_decoder_training_20261121/checkpoints/model_fbsd_final_ema.pth",

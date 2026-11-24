@@ -277,8 +277,6 @@ if [ "$DOWNLOAD_CHECKPOINTS" -eq 1 ]; then
     CKPT_PAIRS=(
         "voc_sam_pcre_model_iter_20000.pth:pretrained/checkpoints/voc_sam_pcre_model_iter_20000.pth"
         "voc_pcre_baseline_iter_20000.pth:pretrained/checkpoints/voc_pcre_baseline_iter_20000.pth"
-        "peft_csl_final_ema.pth:pretrained/checkpoints/peft_csl_final_ema.pth"
-        "csl_softmask_final_ema.pth:pretrained/checkpoints/csl_softmask_final_ema.pth"
         "fbsd_final_ema.pth:pretrained/checkpoints/fbsd_final_ema.pth"
     )
 
@@ -302,7 +300,7 @@ if [ "$DOWNLOAD_CHECKPOINTS" -eq 1 ]; then
         fi
     done
 else
-    echo "💡 Mẹo: Muốn tải toàn bộ checkpoint của các mô hình đã hoàn tất (VOC SAM 20k, PEFT, Baseline...)?"
+    echo "💡 Mẹo: Muốn tải toàn bộ checkpoint của các mô hình VOC đã hoàn tất (VOC SAM 20k, Baseline 20k, FBSD...)?"
     echo "       Hãy chạy: ./ALL.sh --download-checkpoints"
 fi
 
