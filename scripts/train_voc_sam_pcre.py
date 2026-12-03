@@ -109,7 +109,7 @@ parser.add_argument("--wandb_name", default='voc_sam_pcre', type=str, help="wand
 ### dataset utils
 parser.add_argument("--data_folder", default='./dataset/VOC2012', type=str, help="dataset folder")
 parser.add_argument("--list_folder", default='datasets/voc', type=str, help="train/val/test list file")
-parser.add_argument("--sam_cache_dir", default='experiments/representation_sam_20261120/cache/sam/labels', type=str, help="SAM offline cache labels folder")
+parser.add_argument("--sam_cache_dir", default='pretrained/sam_voc_train_aug_cache/labels', type=str, help="SAM offline cache labels folder")
 parser.add_argument("--num_classes", default=21, type=int, help="number of classes")
 parser.add_argument("--crop_size", default=448, type=int, help="crop_size in training")
 parser.add_argument("--local_crop_size", default=64, type=int, help="crop_size for local view")

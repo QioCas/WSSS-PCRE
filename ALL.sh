@@ -230,8 +230,8 @@ else
     echo "✓ SAM ViT-B checkpoint đã sẵn sàng tại $SAM_PTH."
 fi
 
-# SAM VOC train_aug offline labels cache (cho SAT-CR và SBF-Distill)
-SAM_CACHE_DIR="experiments/representation_sam_20261120/cache/sam/labels"
+# SAM VOC train_aug offline labels cache (cho SAM-PCRE)
+SAM_CACHE_DIR="pretrained/sam_voc_train_aug_cache/labels"
 SAM_CACHE_TAR="pretrained/checkpoints/sam_voc_train_aug_cache.tar.gz"
 SAM_CACHE_COUNT=$(ls "$SAM_CACHE_DIR" 2>/dev/null | wc -l || echo "0")
 
@@ -239,22 +239,22 @@ if [ "$SAM_CACHE_COUNT" -lt 1000 ]; then
     echo "Thư mục SAM cache ($SAM_CACHE_DIR) chưa đầy đủ (hiện có $SAM_CACHE_COUNT mặt nạ)."
     if [ -f "$SAM_CACHE_TAR" ]; then
         echo "Đang tự động giải nén SAM VOC train_aug cache từ $SAM_CACHE_TAR..."
-        mkdir -p "experiments/representation_sam_20261120/cache/sam"
-        tar -xzf "$SAM_CACHE_TAR" -C "experiments/representation_sam_20261120/cache/sam/"
+        mkdir -p "pretrained/sam_voc_train_aug_cache"
+        tar -xzf "$SAM_CACHE_TAR" -C "pretrained/sam_voc_train_aug_cache/"
         echo "✓ Đã giải nén thành công SAM offline cache ($(ls "$SAM_CACHE_DIR" | wc -l) mặt nạ)."
     elif [ -f "/tmp/sam_voc_train_aug_cache.tar.gz" ]; then
         echo "Đang tự động giải nén SAM VOC train_aug cache từ /tmp/sam_voc_train_aug_cache.tar.gz..."
-        mkdir -p "experiments/representation_sam_20261120/cache/sam"
-        tar -xzf "/tmp/sam_voc_train_aug_cache.tar.gz" -C "experiments/representation_sam_20261120/cache/sam/"
+        mkdir -p "pretrained/sam_voc_train_aug_cache"
+        tar -xzf "/tmp/sam_voc_train_aug_cache.tar.gz" -C "pretrained/sam_voc_train_aug_cache/"
         echo "✓ Đã giải nén thành công SAM offline cache ($(ls "$SAM_CACHE_DIR" | wc -l) mặt nạ)."
     elif [ -d "/home/jupyter-iec2024iot08/Workspace/WSSS/WSSS-PCRE/experiments/representation_sam_20261120/cache/sam/labels" ]; then
         echo "Đang liên kết mềm SAM cache từ máy chủ..."
-        mkdir -p "experiments/representation_sam_20261120/cache/sam"
+        mkdir -p "pretrained/sam_voc_train_aug_cache"
         rm -rf "$SAM_CACHE_DIR" 2>/dev/null || true
         ln -sf "/home/jupyter-iec2024iot08/Workspace/WSSS/WSSS-PCRE/experiments/representation_sam_20261120/cache/sam/labels" "$SAM_CACHE_DIR"
         echo "✓ Đã liên kết mềm SAM offline cache thành công."
     else
-        echo "⚠️ Không tìm thấy $SAM_CACHE_TAR. Các module SAT-CR sẽ chạy với cơ chế an toàn fallback sang CAM pseudo-label."
+        echo "⚠️ Không tìm thấy $SAM_CACHE_TAR. VOC SAM-PCRE sẽ chạy với cơ chế an toàn fallback sang CAM pseudo-label."
     fi
 else
     echo "✓ SAM offline mask cache đã sẵn sàng ($SAM_CACHE_COUNT mặt nạ tại $SAM_CACHE_DIR)."
@@ -328,19 +328,6 @@ if [ -d "$VOC_DIR/JPEGImages" ] && [ -d "$VOC_DIR/SegmentationClassAug" ]; then
     fi
 fi
 
-# MS COCO 2014
-if [ -d "dataset/COCO2014" ]; then
-    echo "✓ Đã tìm thấy thư mục dataset/COCO2014."
-    if [ ! -f "datasets/coco/val.txt" ] && [ -f "dataset/COCO2014/annotations/instances_val2014.json" ]; then
-        echo "Đang sinh metadata cho COCO 2014..."
-        $PYTHON scripts/prepare_coco.py || true
-    else
-        echo "✓ Metadata datasets/coco đã sẵn sàng."
-    fi
-else
-    echo "ℹ️ Bỏ qua dataset/COCO2014 (không bắt buộc tải nếu chỉ huấn luyện VOC/Paradigm 2)."
-fi
-
 # ------------------------------------------------------------------------------
 # 6. PHÂN QUYỀN VÀ KIỂM THỬ ĐƠN VỊ TỰ ĐỘNG
 # ------------------------------------------------------------------------------
@@ -349,7 +336,7 @@ echo ">>> [6/6] Cấp quyền thực thi và chạy kiểm thử tự động (U
 chmod +x *.sh 2>/dev/null || true
 
 echo "Chạy kiểm thử đơn vị cho các module SAM-PCRE..."
-$PYTHON -m unittest discover -s tests -p "test_sam_innovations.py"
+$PYTHON -m unittest discover -s tests -p "test_*.py"
 
 echo ""
 echo "========================================================================"

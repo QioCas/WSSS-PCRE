@@ -21,6 +21,6 @@ exec "$PYTHON" -m torch.distributed.run \
     --save_ckpt \
     --data_folder ./dataset/VOC2012 \
     --list_folder datasets/voc \
-    --sam_cache_dir experiments/representation_sam_20261120/cache/sam/labels \
+    --sam_cache_dir pretrained/sam_voc_train_aug_cache/labels \
     --work_dir experiments/voc_sam_pcre \
     "$@"
