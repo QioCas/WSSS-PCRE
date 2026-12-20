@@ -161,9 +161,12 @@ parser.add_argument("--wsddn_loss", type=str, default="sum", help="wsddn_loss")
 parser.add_argument("--no-mil", action="store_false", dest="mil", help="Disable auxiliary augmentation")
 parser.add_argument("--clstoken_loss", default='cos', type=str)
 
+### Same patch-mask query decoder depth as the original PCRE code / group baseline (2 layers)
+parser.add_argument("--query_decoder_layers", default=2, type=int, help="number of layers in the CRME query decoder (original PCRE: 2)")
+
 ### SAM-PCRE specific args
-parser.add_argument("--enable_sam_shrinkage", default=True, type=bool, help="Enable SAM-guided boundary uncertainty shrinkage on 255 pixels")
-parser.add_argument("--enable_sam_crme_barrier", default=True, type=bool, help="Enable SAM boundary barrier to prevent CRME background bleeding")
+parser.add_argument("--enable_sam_shrinkage", default=True, type=lambda x: str(x).lower() in ('1', 'true', 'yes'), help="Enable SAM-guided boundary uncertainty shrinkage on 255 pixels")
+parser.add_argument("--enable_sam_crme_barrier", default=True, type=lambda x: str(x).lower() in ('1', 'true', 'yes'), help="Enable SAM boundary barrier to prevent CRME background bleeding")
 
 
 # =========================================================================
@@ -256,6 +259,10 @@ def train(args=None):
 
     ### build model
     model, param_groups = build_network_wsddn(args, get_seg_crme_loss)
+    n_qd = len({k.split('query_decoder.query_decoder.layers.')[1].split('.')[0]
+                for k in model.state_dict() if 'query_decoder.query_decoder.layers.' in k})
+    assert n_qd == args.query_decoder_layers, (n_qd, args.query_decoder_layers)
+    logging.info("query_decoder layers in model: %d" % n_qd)
     model.to(device)
 
     if args.weight != "":

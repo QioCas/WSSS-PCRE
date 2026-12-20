@@ -1,5 +1,7 @@
 # Tổng hợp Kết quả Thực nghiệm & Ablation — WSSS-PCRE
 
+> **Đây là số của lần chạy cũ (release v1.0 và v1.1)**, dùng query decoder và siêu tham số khác với báo cáo. Số trong báo cáo nằm ở [`README.md`](README.md) mục 2 và `experiments/paper_config_20261215/reported_results/`.
+
 Tài liệu này tổng hợp các thực nghiệm chính thức trong kho lưu trữ `~/WSSS-PCRE` trên tập **PASCAL VOC 2012 Val** (1.449 ảnh, 21 lớp), gồm **Baseline PCRE** và **3 phương pháp đề xuất (PP1, PP2, PP3)**.
 
 ---

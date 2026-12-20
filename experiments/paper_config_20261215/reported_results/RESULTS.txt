@@ -1,0 +1,6 @@
+RESULT {"name": "baseline", "layers": 2, "tau_low": 0.4, "lambda2": 1.0, "shrinkage": false, "barrier": false, "raw": 73.68951993255244, "crf": 74.16334827770015, "images": 1449, "seconds": 549.4961917109322}
+SWEEP {"base": 74.16334827770015, "pp1": {"score_thr": 0.8, "iou_thr": 0.65, "miou": 75.97800189162362, "refined": 1921, "foldA_B": [75.8438, 75.7455]}, "pp2": {"delta_score": 0.35, "delta_iou": 0.65, "delta_leak": 0.1, "thr": 0.75, "miou": 76.0304319655456, "refined": 1896, "foldA_B": [75.7884, 75.9474]}}
+RESULT {"name": "pp3_full", "layers": 2, "tau_low": 0.4, "lambda2": 1.0, "shrinkage": true, "barrier": true, "raw": 74.41593577775028, "crf": 75.13167120305015, "images": 1449, "seconds": 550.7519918060862}
+RESULT {"name": "pp3_shrink_only", "layers": 2, "tau_low": 0.4, "lambda2": 1.0, "shrinkage": true, "barrier": false, "raw": 74.5651210038904, "crf": 75.24929933490502, "images": 1449, "seconds": 550.1804513870738}
+RESULT {"name": "pp3_barrier_only", "layers": 2, "tau_low": 0.4, "lambda2": 1.0, "shrinkage": false, "barrier": true, "raw": 73.33468607439852, "crf": 73.81990407694617, "images": 1449, "seconds": 552.6033556119073}
+QUEUE DONE 2026-12-16 06:29:56

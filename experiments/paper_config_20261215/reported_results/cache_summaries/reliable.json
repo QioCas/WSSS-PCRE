@@ -1,0 +1,12 @@
+{
+  "images": 10582,
+  "pixels": 1896135177,
+  "partial_cache": false,
+  "training_pixel_gt_read": false,
+  "external_segmentation_prior": false,
+  "foreground": 0.260650253207132,
+  "background": 0.6756140229552843,
+  "ignore": 0.06373572383758376,
+  "confidence_mean": 0.9695493959212131,
+  "agreement_mean": 0.9784699519342338
+}

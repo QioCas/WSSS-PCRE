@@ -5,7 +5,7 @@
 #   1. Môi trường Python & Thư viện phụ thuộc (requirements.txt, clip, sam, crf)
 #   2. Cấu trúc thư mục (datasets, pretrained, experiments)
 #   3. Trọng số tiền huấn luyện (ViT-B ImageNet, SAM ViT-B)
-#   4. Bộ dữ liệu & Danh sách phân chia (PASCAL VOC 2012, MS COCO 2014)
+#   4. Bộ dữ liệu & Danh sách phân chia (PASCAL VOC 2012 + SBD)
 #   5. Phân quyền và kiểm thử đơn vị tự động (Sanity Check)
 # ==============================================================================
 
@@ -24,8 +24,9 @@ show_help() {
     echo "Cách sử dụng: ./ALL.sh [TÙY CHỌN]"
     echo ""
     echo "Tùy chọn:"
-    echo "  --create-env     Tự động tạo môi trường Conda 'wsss' (python=3.12) và hướng dẫn kích hoạt"
-    echo "  --help, -h       Hiển thị hướng dẫn này"
+    echo "  --create-env              Tự động tạo môi trường Conda 'wsss' (python=3.12) và hướng dẫn kích hoạt"
+    echo "  --download-checkpoints    Tải toàn bộ các checkpoint mô hình đã hoàn thành từ GitHub Release"
+    echo "  --help, -h                Hiển thị hướng dẫn này"
     echo ""
     echo "Quy trình thiết lập môi trường chuẩn:"
     echo "  1️⃣  Tạo môi trường:     conda create -n wsss python=3.12 -y  (hoặc ./ALL.sh --create-env)"
@@ -57,7 +58,9 @@ create_conda_env() {
 }
 
 # Xử lý tham số
-if [ $# -gt 0 ]; then
+DOWNLOAD_CHECKPOINTS=0
+
+while [ $# -gt 0 ]; do
     case "$1" in
         --help|-h)
             show_help
@@ -65,12 +68,16 @@ if [ $# -gt 0 ]; then
         --create-env)
             create_conda_env
             ;;
+        --download-checkpoints|--checkpoints)
+            DOWNLOAD_CHECKPOINTS=1
+            shift
+            ;;
         *)
             echo "Tham số không hợp lệ: $1. Dùng ./ALL.sh --help để xem hướng dẫn."
             exit 1
             ;;
     esac
-fi
+done
 
 CONDA_ENV="${CONDA_DEFAULT_ENV:-}"
 PY_VER=$($PYTHON --version 2>&1 | awk '{print $2}')
@@ -192,7 +199,7 @@ fi
 echo ""
 echo ">>> [3/6] Thiết lập cấu trúc thư mục chuẩn..."
 mkdir -p dataset
-mkdir -p datasets/voc datasets/coco
+mkdir -p datasets/voc
 mkdir -p pretrained/checkpoints
 mkdir -p experiments
 echo "✓ Đã tạo đầy đủ các thư mục cần thiết."
@@ -258,6 +265,23 @@ if [ "$SAM_CACHE_COUNT" -lt 1000 ]; then
     fi
 else
     echo "✓ SAM offline mask cache đã sẵn sàng ($SAM_CACHE_COUNT mặt nạ tại $SAM_CACHE_DIR)."
+fi
+
+# Tải checkpoint của lần chạy trong báo cáo (tùy chọn, cờ --download-checkpoints)
+RELEASE_URL="https://github.com/QioCas/WSSS-PCRE/releases/download/v1.2-checkpoints"
+if [ "$DOWNLOAD_CHECKPOINTS" -eq 1 ]; then
+    echo ""
+    echo "Đang tải checkpoint từ release v1.2-checkpoints (4 file, mỗi file khoảng 632 MB)..."
+    for name in baseline pp3_full pp3_shrink_only pp3_barrier_only; do
+        f="voc_paper_${name}_iter_20000.pth"
+        [ -f "pretrained/checkpoints/$f" ] && { echo "  ✓ $f đã có sẵn."; continue; }
+        wget -c "$RELEASE_URL/$f" -O "pretrained/checkpoints/$f.part" && mv "pretrained/checkpoints/$f.part" "pretrained/checkpoints/$f" \
+            || echo "  ⚠️ Tải $f thất bại."
+    done
+    (cd pretrained/checkpoints && sha256sum --ignore-missing -c ../../experiments/paper_config_20261215/SHA256SUMS) \
+        || echo "  ⚠️ Có file sai checksum, hãy xóa file đó và tải lại."
+else
+    echo "💡 Muốn tải checkpoint của lần chạy trong báo cáo: ./ALL.sh --download-checkpoints"
 fi
 
 # ------------------------------------------------------------------------------

@@ -1,0 +1,17 @@
+{
+  "raw_teacher": {
+    "foreground": 0.2898325724168557,
+    "background": 0.6948478209684098,
+    "ignore": 0.015319606614734515
+  },
+  "crf_teacher": {
+    "foreground": 0.2939386478140319,
+    "background": 0.7041703773000568,
+    "ignore": 0.0018909748859113119
+  },
+  "images": 10582,
+  "pixels": 1896135177,
+  "partial_cache": false,
+  "training_pixel_gt_read": false,
+  "elapsed_seconds": 1589.3942682798952
+}

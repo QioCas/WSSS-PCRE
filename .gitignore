@@ -26,3 +26,16 @@ pretrained/checkpoints/*
 !train_voc_sam_pcre.sh
 !pretrained/checkpoints/sam_voc_train_aug_cache.tar.gz
 pretrained/sam_voc_train_aug_cache/
+!datasets/voc/train_aug.txt
+!datasets/voc/val.txt
+!experiments/paper_config_20261215/reported_results/**
+experiments/paper_config_20261215/cache/
+experiments/paper_config_20261215/code_snapshot/
+experiments/paper_config_20261215/empty_sam_cache/
+experiments/paper_config_20261215/eval/
+experiments/paper_config_20261215/final/
+experiments/paper_config_20261215/logs/
+experiments/paper_config_20261215/sweep/
+experiments/paper_config_20261215/train/
+experiments/paper_config_20261215/.lock
+experiments/paper_config_20261215/queue.log

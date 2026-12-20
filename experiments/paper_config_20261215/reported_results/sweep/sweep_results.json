@@ -1,0 +1,576 @@
+{
+  "n_images": 1449,
+  "base_miou": 74.16334827770015,
+  "base_per_class_iou": {
+    "_background_": 91.8927,
+    "aeroplane": 84.9198,
+    "bicycle": 43.276,
+    "bird": 87.7976,
+    "boat": 69.3324,
+    "bottle": 78.5859,
+    "bus": 89.6502,
+    "car": 83.3491,
+    "cat": 87.0356,
+    "chair": 40.2431,
+    "cow": 89.7006,
+    "diningtable": 45.8807,
+    "dog": 83.062,
+    "horse": 87.7794,
+    "motorbike": 77.9446,
+    "person": 81.5832,
+    "pottedplant": 65.5354,
+    "sheep": 88.6777,
+    "sofa": 54.9416,
+    "train": 60.9979,
+    "tvmonitor": 65.2448
+  },
+  "timing": {
+    "sam_pp2_pass_seconds": 15.950934171676636,
+    "sam_pp1_pass_seconds": 14.38152027130127,
+    "sam_total_seconds": 147.0348196029663,
+    "pp2_grid_seconds": 1.6304335594177246,
+    "note": "single final-config PP2 inference SAM time = sam_pp2_pass_seconds (predict only; +image load/set_image in sam_total)"
+  },
+  "pp2_top5": [
+    {
+      "delta_score": 0.35,
+      "delta_iou": 0.65,
+      "delta_leak": 0.1,
+      "thr": 0.75,
+      "miou": 76.0304319655456,
+      "refined": 1896,
+      "foldA_B": [
+        75.7884,
+        75.9474
+      ]
+    },
+    {
+      "delta_score": 0.35,
+      "delta_iou": 0.65,
+      "delta_leak": 0.15,
+      "thr": 0.75,
+      "miou": 76.03020465230868,
+      "refined": 1890,
+      "foldA_B": [
+        75.7878,
+        75.9477
+      ]
+    },
+    {
+      "delta_score": 0.35,
+      "delta_iou": 0.65,
+      "delta_leak": 0.2,
+      "thr": 0.75,
+      "miou": 76.02762338349356,
+      "refined": 1879,
+      "foldA_B": [
+        75.7872,
+        75.9406
+      ]
+    },
+    {
+      "delta_score": 0.35,
+      "delta_iou": 0.65,
+      "delta_leak": 0.05,
+      "thr": 0.75,
+      "miou": 76.026947366879,
+      "refined": 1900,
+      "foldA_B": [
+        75.7893,
+        75.9405
+      ]
+    },
+    {
+      "delta_score": 0.35,
+      "delta_iou": 0.65,
+      "delta_leak": 0.25,
+      "thr": 0.75,
+      "miou": 76.02441109358148,
+      "refined": 1872,
+      "foldA_B": [
+        75.7861,
+        75.9351
+      ]
+    }
+  ],
+  "pp1_best": {
+    "score_thr": 0.8,
+    "iou_thr": 0.65,
+    "miou": 75.97800189162362,
+    "refined": 1921,
+    "foldA_B": [
+      75.8438,
+      75.7455
+    ]
+  },
+  "pp1_grid": [
+    {
+      "score_thr": 0.8,
+      "iou_thr": 0.65,
+      "miou": 75.97800189162362,
+      "refined": 1921
+    },
+    {
+      "score_thr": 0.85,
+      "iou_thr": 0.65,
+      "miou": 75.9698218582978,
+      "refined": 1901
+    },
+    {
+      "score_thr": 0.88,
+      "iou_thr": 0.65,
+      "miou": 75.95881947347081,
+      "refined": 1883
+    },
+    {
+      "score_thr": 0.8,
+      "iou_thr": 0.7,
+      "miou": 75.95166972612455,
+      "refined": 1742
+    },
+    {
+      "score_thr": 0.85,
+      "iou_thr": 0.7,
+      "miou": 75.94908236612777,
+      "refined": 1725
+    },
+    {
+      "score_thr": 0.85,
+      "iou_thr": 0.72,
+      "miou": 75.94046361436443,
+      "refined": 1649
+    },
+    {
+      "score_thr": 0.8,
+      "iou_thr": 0.72,
+      "miou": 75.94035542994607,
+      "refined": 1663
+    },
+    {
+      "score_thr": 0.88,
+      "iou_thr": 0.7,
+      "miou": 75.93672420563864,
+      "refined": 1710
+    },
+    {
+      "score_thr": 0.88,
+      "iou_thr": 0.72,
+      "miou": 75.92761374418168,
+      "refined": 1634
+    },
+    {
+      "score_thr": 0.9,
+      "iou_thr": 0.65,
+      "miou": 75.92621371507398,
+      "refined": 1859
+    },
+    {
+      "score_thr": 0.92,
+      "iou_thr": 0.65,
+      "miou": 75.90237886998122,
+      "refined": 1805
+    },
+    {
+      "score_thr": 0.92,
+      "iou_thr": 0.72,
+      "miou": 75.9009971068646,
+      "refined": 1588
+    },
+    {
+      "score_thr": 0.9,
+      "iou_thr": 0.7,
+      "miou": 75.89735654974112,
+      "refined": 1698
+    },
+    {
+      "score_thr": 0.9,
+      "iou_thr": 0.72,
+      "miou": 75.89094072126323,
+      "refined": 1624
+    },
+    {
+      "score_thr": 0.92,
+      "iou_thr": 0.7,
+      "miou": 75.88683740276265,
+      "refined": 1656
+    },
+    {
+      "score_thr": 0.85,
+      "iou_thr": 0.6,
+      "miou": 75.83061630838172,
+      "refined": 2059
+    },
+    {
+      "score_thr": 0.8,
+      "iou_thr": 0.6,
+      "miou": 75.82890695432715,
+      "refined": 2088
+    },
+    {
+      "score_thr": 0.95,
+      "iou_thr": 0.65,
+      "miou": 75.80929429623559,
+      "refined": 1513
+    },
+    {
+      "score_thr": 0.95,
+      "iou_thr": 0.6,
+      "miou": 75.79836072019503,
+      "refined": 1591
+    },
+    {
+      "score_thr": 0.88,
+      "iou_thr": 0.6,
+      "miou": 75.79613807313011,
+      "refined": 2026
+    },
+    {
+      "score_thr": 0.85,
+      "iou_thr": 0.75,
+      "miou": 75.7879069297928,
+      "refined": 1514
+    },
+    {
+      "score_thr": 0.88,
+      "iou_thr": 0.75,
+      "miou": 75.78341066683423,
+      "refined": 1505
+    },
+    {
+      "score_thr": 0.8,
+      "iou_thr": 0.75,
+      "miou": 75.7813586396388,
+      "refined": 1523
+    },
+    {
+      "score_thr": 0.9,
+      "iou_thr": 0.6,
+      "miou": 75.77609113576375,
+      "refined": 1997
+    },
+    {
+      "score_thr": 0.92,
+      "iou_thr": 0.75,
+      "miou": 75.77448078996957,
+      "refined": 1471
+    },
+    {
+      "score_thr": 0.92,
+      "iou_thr": 0.6,
+      "miou": 75.77391227444782,
+      "refined": 1916
+    },
+    {
+      "score_thr": 0.9,
+      "iou_thr": 0.75,
+      "miou": 75.76599777249191,
+      "refined": 1497
+    },
+    {
+      "score_thr": 0.95,
+      "iou_thr": 0.7,
+      "miou": 75.74561720567952,
+      "refined": 1433
+    },
+    {
+      "score_thr": 0.95,
+      "iou_thr": 0.72,
+      "miou": 75.72414290349096,
+      "refined": 1380
+    },
+    {
+      "score_thr": 0.8,
+      "iou_thr": 0.78,
+      "miou": 75.68093599067558,
+      "refined": 1383
+    },
+    {
+      "score_thr": 0.85,
+      "iou_thr": 0.78,
+      "miou": 75.67933628105176,
+      "refined": 1378
+    },
+    {
+      "score_thr": 0.92,
+      "iou_thr": 0.8,
+      "miou": 75.67399778709016,
+      "refined": 1239
+    },
+    {
+      "score_thr": 0.88,
+      "iou_thr": 0.78,
+      "miou": 75.67379050367002,
+      "refined": 1373
+    },
+    {
+      "score_thr": 0.92,
+      "iou_thr": 0.78,
+      "miou": 75.67224746249937,
+      "refined": 1347
+    },
+    {
+      "score_thr": 0.9,
+      "iou_thr": 0.8,
+      "miou": 75.6670353777396,
+      "refined": 1255
+    },
+    {
+      "score_thr": 0.8,
+      "iou_thr": 0.8,
+      "miou": 75.66291512399958,
+      "refined": 1269
+    },
+    {
+      "score_thr": 0.88,
+      "iou_thr": 0.8,
+      "miou": 75.66250970773403,
+      "refined": 1260
+    },
+    {
+      "score_thr": 0.85,
+      "iou_thr": 0.8,
+      "miou": 75.66053427061205,
+      "refined": 1265
+    },
+    {
+      "score_thr": 0.9,
+      "iou_thr": 0.78,
+      "miou": 75.66004427566817,
+      "refined": 1367
+    },
+    {
+      "score_thr": 0.95,
+      "iou_thr": 0.75,
+      "miou": 75.65079159337911,
+      "refined": 1302
+    },
+    {
+      "score_thr": 0.95,
+      "iou_thr": 0.8,
+      "miou": 75.5882589759056,
+      "refined": 1125
+    },
+    {
+      "score_thr": 0.95,
+      "iou_thr": 0.78,
+      "miou": 75.5792972322595,
+      "refined": 1207
+    }
+  ],
+  "pp2_best_exact_sequential_miou": 76.02906210599446,
+  "pp2_best_per_class": {
+    "_background_": {
+      "iou": 92.6601,
+      "prec": 95.455,
+      "rec": 96.9369
+    },
+    "aeroplane": {
+      "iou": 87.2402,
+      "prec": 92.2892,
+      "rec": 94.0991
+    },
+    "bicycle": {
+      "iou": 42.4403,
+      "prec": 53.3662,
+      "rec": 67.4579
+    },
+    "bird": {
+      "iou": 89.7506,
+      "prec": 94.0497,
+      "rec": 95.1536
+    },
+    "boat": {
+      "iou": 70.8702,
+      "prec": 77.2782,
+      "rec": 89.5252
+    },
+    "bottle": {
+      "iou": 79.81,
+      "prec": 90.3608,
+      "rec": 87.2372
+    },
+    "bus": {
+      "iou": 93.922,
+      "prec": 96.6323,
+      "rec": 97.1004
+    },
+    "car": {
+      "iou": 86.0418,
+      "prec": 93.5263,
+      "rec": 91.4907
+    },
+    "cat": {
+      "iou": 91.7784,
+      "prec": 98.7405,
+      "rec": 92.8656
+    },
+    "chair": {
+      "iou": 40.6786,
+      "prec": 57.7952,
+      "rec": 57.8689
+    },
+    "cow": {
+      "iou": 92.2203,
+      "prec": 98.8941,
+      "rec": 93.1812
+    },
+    "diningtable": {
+      "iou": 44.8943,
+      "prec": 84.2886,
+      "rec": 48.9943
+    },
+    "dog": {
+      "iou": 87.2099,
+      "prec": 97.4346,
+      "rec": 89.2595
+    },
+    "horse": {
+      "iou": 90.3325,
+      "prec": 96.9423,
+      "rec": 92.9818
+    },
+    "motorbike": {
+      "iou": 81.0325,
+      "prec": 91.946,
+      "rec": 87.2237
+    },
+    "person": {
+      "iou": 82.2638,
+      "prec": 96.8695,
+      "rec": 84.5106
+    },
+    "pottedplant": {
+      "iou": 66.1463,
+      "prec": 78.813,
+      "rec": 80.4523
+    },
+    "sheep": {
+      "iou": 91.6577,
+      "prec": 98.218,
+      "rec": 93.2077
+    },
+    "sofa": {
+      "iou": 55.113,
+      "prec": 79.6035,
+      "rec": 64.1755
+    },
+    "train": {
+      "iou": 63.9865,
+      "prec": 67.8767,
+      "rec": 91.7793
+    },
+    "tvmonitor": {
+      "iou": 66.561,
+      "prec": 75.1149,
+      "rec": 85.3908
+    }
+  },
+  "pp1_best_exact_sequential_miou": 75.97701368237516,
+  "pp1_best_per_class": {
+    "_background_": {
+      "iou": 92.6268,
+      "prec": 95.3545,
+      "rec": 97.0042
+    },
+    "aeroplane": {
+      "iou": 87.1222,
+      "prec": 92.2874,
+      "rec": 93.9637
+    },
+    "bicycle": {
+      "iou": 42.5313,
+      "prec": 53.5936,
+      "rec": 67.3258
+    },
+    "bird": {
+      "iou": 89.7071,
+      "prec": 94.0678,
+      "rec": 95.0863
+    },
+    "boat": {
+      "iou": 71.5307,
+      "prec": 78.1264,
+      "rec": 89.4435
+    },
+    "bottle": {
+      "iou": 79.7281,
+      "prec": 90.4053,
+      "rec": 87.098
+    },
+    "bus": {
+      "iou": 94.0716,
+      "prec": 96.9734,
+      "rec": 96.9172
+    },
+    "car": {
+      "iou": 85.9092,
+      "prec": 93.5514,
+      "rec": 91.3169
+    },
+    "cat": {
+      "iou": 91.2909,
+      "prec": 98.7988,
+      "rec": 92.3155
+    },
+    "chair": {
+      "iou": 40.7404,
+      "prec": 57.925,
+      "rec": 57.8638
+    },
+    "cow": {
+      "iou": 91.3865,
+      "prec": 99.0388,
+      "rec": 92.2043
+    },
+    "diningtable": {
+      "iou": 44.791,
+      "prec": 84.1796,
+      "rec": 48.908
+    },
+    "dog": {
+      "iou": 86.6791,
+      "prec": 97.539,
+      "rec": 88.6172
+    },
+    "horse": {
+      "iou": 89.9857,
+      "prec": 96.7741,
+      "rec": 92.7684
+    },
+    "motorbike": {
+      "iou": 81.5878,
+      "prec": 92.9315,
+      "rec": 86.9858
+    },
+    "person": {
+      "iou": 82.1385,
+      "prec": 96.942,
+      "rec": 84.3233
+    },
+    "pottedplant": {
+      "iou": 65.9858,
+      "prec": 78.7363,
+      "rec": 80.2945
+    },
+    "sheep": {
+      "iou": 91.5271,
+      "prec": 98.2793,
+      "rec": 93.0177
+    },
+    "sofa": {
+      "iou": 55.1751,
+      "prec": 79.8173,
+      "rec": 64.121
+    },
+    "train": {
+      "iou": 64.1796,
+      "prec": 68.1685,
+      "rec": 91.6445
+    },
+    "tvmonitor": {
+      "iou": 66.8228,
+      "prec": 75.7871,
+      "rec": 84.9611
+    }
+  }
+}

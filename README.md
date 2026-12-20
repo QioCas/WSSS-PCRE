@@ -9,10 +9,11 @@ Dự án kế thừa mã nguồn chính thức của bài báo CVPR 2025: **"Wea
 ```text
 WSSS-PCRE/
 ├── dataset/                  # Dữ liệu PASCAL VOC 2012 (JPEGImages, SegmentationClassAug...)
-├── datasets/                 # Metadata train_aug.txt, val.txt, cls_labels_onehot.npy
+├── datasets/                 # Code đọc dữ liệu; voc/train_aug.txt, voc/val.txt (cls_labels_onehot.npy do ALL.sh sinh)
 ├── engine/                   # Module mạng nơ-ron, optimizer và validation engine
 ├── experiments/
-│   ├── pcre_sat_20261117_200400_39e382/baseline/        # Checkpoint Baseline PCRE (20k iters)
+│   ├── paper_config_20261215/                           # ★ Lần chạy dùng trong báo cáo: script, cấu hình, kết quả
+│   ├── pcre_sat_20261117_200400_39e382/baseline/        # Lần chạy cũ (v1.1): Baseline PCRE (20k iters)
 │   ├── inference_voc_val_20261119/full_baseline_rerun/  # 1.449 mặt nạ Baseline CRF (74.22%)
 │   ├── sam_cam_refinement_20261120/                     # PP1: SCSR (75.66% mIoU)
 │   ├── sam_advanced_prompting_20261121/                 # PP2: Unified NP + MMD (75.31% mIoU)
@@ -25,7 +26,10 @@ WSSS-PCRE/
 ├── scripts/
 │   ├── prepare_voc.py        # Sinh metadata VOC
 │   ├── train_voc.py          # Huấn luyện Baseline PCRE
-│   ├── train_voc_sam_pcre.py # Huấn luyện PP3: VOC SAM-PCRE
+│   ├── train_voc_sam_pcre.py # Huấn luyện baseline và PP3: VOC SAM-PCRE
+│   ├── cache_decoder_teacher.py        # Nhãn teacher + DenseCRF cho train_aug
+│   ├── cache_representation_targets.py # Nhãn tin cậy 6 view và nhãn SAM tinh chỉnh
+│   ├── upload_to_release.py            # Tạo GitHub Release và tải checkpoint lên
 │   └── run_voc_sam_pcre_queue.py
 ├── tools/
 │   ├── infer_seg_voc.py      # Suy luận đa tỉ lệ + DenseCRF trên VOC Val
@@ -44,16 +48,24 @@ WSSS-PCRE/
 
 ---
 
-## 2. Tổng hợp kết quả thực nghiệm (PASCAL VOC 2012 Val — 1.449 ảnh)
+## 2. Kết quả trên PASCAL VOC 2012 val (1449 ảnh)
 
-*(Xem chi tiết per-class và quét tham số $\delta$ tại [`ABLATION_RESULTS.md`](ABLATION_RESULTS.md).)*
+Các số dưới đây là số trong báo cáo. Mọi cấu hình dùng cùng script, query decoder 2 tầng, `tau_low = 0.4`, `lambda2 = 1.0` như bài báo PCRE, seed 0, 20 000 iterations.
 
-| Phương pháp | Giai đoạn can thiệp | Cơ chế chính | Raw mIoU (%) | Final mIoU (%) | $\Delta$ vs Baseline CRF |
-| :--- | :---: | :--- | :---: | :---: | :---: |
-| **Baseline PCRE (CVPR 2025)** | Train + DenseCRF | ViT-B/16 + CPE + CRME + DenseCRF (20k iters, seed 0) | `73.79` | `74.22` *(CRF)* | `0.00` *(Chuẩn)* |
-| **PP1: SCSR** | Test-time | Peak Point (EDT) + Box 8px + Lọc đồng thuận (`Score>0.85, IoU>0.65`) | — | **`75.66`** | **`+1.43 pp`** |
-| **PP2: SAM Adv. Prompting (Unified NP + MMD)** | Test-time | Medial Axis + Negative Points (biên 8px, lớp kề 12px) + Box 8px + MMD ($\delta=0.2$) | — | **`75.31`** | **`+1.09 pp`** |
-| **PP3: VOC SAM-PCRE** | Train-time | SAM Boundary Shrinkage + SAM CRME Boundary Barrier (không cần SAM lúc test) | **`75.11`** *(online: 74.28)* | **`75.67`** *(CRF)* | **`+1.45 pp`** |
+| Phương pháp | Can thiệp lúc | mIoU trước CRF (%) | mIoU cuối (%) | So với baseline |
+| :--- | :---: | :---: | :---: | :---: |
+| Baseline PCRE + DenseCRF | – | 73.69 | 74.16 | 0.00 |
+| PP1: SCSR | suy luận | – | 75.98 | +1.81 |
+| **PP2: Soft-Quality MMD** | suy luận | – | **76.03** | **+1.87** |
+| PP3: SAM-PCRE (Shrinkage + Barrier) | huấn luyện | 74.42 | 75.13 | +0.97 |
+| PP3 chỉ Shrinkage | huấn luyện | 74.57 | 75.25 | +1.09 |
+| PP3 chỉ Barrier | huấn luyện | 73.33 | 73.82 | −0.34 |
+
+- Bài báo PCRE báo cáo 75.5%. Baseline tái lập thấp hơn 1.34 điểm, chưa rõ nguyên nhân.
+- PP1 và PP2 chọn cấu hình trên chính tập val nên số có thể lạc quan hơn trên dữ liệu mới.
+- Mỗi cấu hình mới chạy một seed.
+
+Số đầy đủ theo lớp, lưới quét và log: [`experiments/paper_config_20261215/reported_results/`](experiments/paper_config_20261215/reported_results). Kết quả của lần chạy cũ (release v1.0, v1.1, cấu hình khác) ở [`ABLATION_RESULTS.md`](ABLATION_RESULTS.md).
 
 ---
 
@@ -66,7 +78,30 @@ conda activate wsss
 ./ALL.sh
 ```
 
-### 3.2. Kiểm tra trạng thái & chạy lại từng phương pháp
+### 3.2. Tải checkpoint và đánh giá lại
+
+```bash
+./ALL.sh --download-checkpoints      # tải release v1.2-checkpoints, có kiểm tra SHA-256
+
+D=experiments/paper_config_20261215
+# Baseline hoặc PP3: đa tỉ lệ + lật ngang + DenseCRF -> $D/eval/<tên>/
+python $D/eval_run.py baseline pretrained/checkpoints/voc_paper_baseline_iter_20000.pth \
+       $D/reported_results/train_logs/baseline.train.log 2
+# PP1, PP2 và quét lưới trên mặt nạ baseline vừa tạo
+python $D/run_sweep.py --base_masks $D/eval/baseline/out/baseline/crf/masks --out_dir $D/sweep --save_best_masks
+```
+
+Đổi `baseline` thành `pp3_full`, `pp3_shrink_only` hoặc `pp3_barrier_only` (cả tên checkpoint và log) cho các cấu hình còn lại.
+
+### 3.3. Chạy lại toàn bộ từ đầu
+
+```bash
+bash experiments/paper_config_20261215/run_queue.sh
+```
+
+Script huấn luyện baseline, tạo nhãn SAM từ baseline đó, huấn luyện ba cấu hình PP3 và đánh giá tất cả. Mỗi lượt huấn luyện mất khoảng 5 giờ 30 phút trên một RTX 5090 và cần 17 GB bộ nhớ GPU. Bước nào đã có kết quả thì được bỏ qua, nên có thể chạy lại lệnh này khi bị ngắt.
+
+### 3.4. Các lệnh của lần chạy cũ (v1.1)
 ```bash
 # Kiểm tra trạng thái tiến trình
 ./TRAIN.sh --status

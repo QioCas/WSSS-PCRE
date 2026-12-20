@@ -1,0 +1,17 @@
+{
+  "images": 10582,
+  "pixels": 1896135177,
+  "partial_cache": false,
+  "training_pixel_gt_read": false,
+  "external_segmentation_prior": true,
+  "foreground": 0.27149075247602983,
+  "background": 0.6709693910182649,
+  "ignore": 0.057539856505705235,
+  "attempted_proposals": 17005,
+  "accepted_proposals": 11429,
+  "changed_pixels": 61216158,
+  "added_foreground": 33360767,
+  "trimmed_foreground": 1833130,
+  "foreground_class_reassignments": 0,
+  "changed_fraction": 0.032284701398164084
+}
