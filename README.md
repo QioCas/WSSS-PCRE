@@ -57,12 +57,18 @@ Các số dưới đây là số trong báo cáo. Mọi cấu hình dùng cùng 
 | Baseline PCRE + DenseCRF | – | 73.69 | 74.16 | 0.00 |
 | PP1: SCSR | suy luận | – | 75.98 | +1.81 |
 | **PP2: Soft-Quality MMD** | suy luận | – | **76.03** | **+1.87** |
-| PP3: SAM-PCRE (Shrinkage + Barrier) | huấn luyện | 74.42 | 75.13 | +0.97 |
-| PP3 chỉ Shrinkage | huấn luyện | 74.57 | 75.25 | +1.09 |
-| PP3 chỉ Barrier | huấn luyện | 73.33 | 73.82 | −0.34 |
+| PP3: SAM-PCRE (hướng A) | huấn luyện | 74.57 | 75.25 | +1.09 |
+
+PP3 thử hai hướng đưa SAM vào huấn luyện: **A** (Shrinkage, gán nhãn cho pixel bất định) và **B** (Barrier, chỉnh nhãn giám sát CRME). Chỉ hướng A có tác dụng, nên A là cấu hình PP3 cuối cùng:
+
+| Trường hợp | Checkpoint | mIoU trước CRF (%) | mIoU cuối (%) | So với baseline | Số lớp tăng |
+| :--- | :--- | :---: | :---: | :---: | :---: |
+| **A** (Shrinkage) | `pp3_shrink_only` | **74.57** | **75.25** | **+1.09** | **16/21** |
+| B (Barrier) | `pp3_barrier_only` | 73.33 | 73.82 | −0.34 | 7/21 |
+| A+B | `pp3_full` | 74.42 | 75.13 | +0.97 | 12/21 |
 
 - Bài báo PCRE báo cáo 75.5%. Baseline tái lập thấp hơn 1.34 điểm, chưa rõ nguyên nhân.
-- PP1 và PP2 chọn cấu hình trên chính tập val nên số có thể lạc quan hơn trên dữ liệu mới.
+- Cả ba phương pháp chọn cấu hình trên chính tập val nên số có thể lạc quan hơn so với trên dữ liệu mới.
 - Mỗi cấu hình mới chạy một seed.
 
 Số đầy đủ theo lớp, lưới quét và log: [`experiments/paper_config_20261215/reported_results/`](experiments/paper_config_20261215/reported_results). Kết quả của lần chạy cũ (release v1.0, v1.1, cấu hình khác) ở [`ABLATION_RESULTS.md`](ABLATION_RESULTS.md).
@@ -91,7 +97,7 @@ python $D/eval_run.py baseline pretrained/checkpoints/voc_paper_baseline_iter_20
 python $D/run_sweep.py --base_masks $D/eval/baseline/out/baseline/crf/masks --out_dir $D/sweep --save_best_masks
 ```
 
-Đổi `baseline` thành `pp3_full`, `pp3_shrink_only` hoặc `pp3_barrier_only` (cả tên checkpoint và log) cho các cấu hình còn lại.
+Đổi `baseline` thành `pp3_shrink_only` (PP3, hướng A), `pp3_barrier_only` (B) hoặc `pp3_full` (A+B), cả tên checkpoint và log, cho các cấu hình còn lại.
 
 ### 3.3. Chạy lại toàn bộ từ đầu
 
