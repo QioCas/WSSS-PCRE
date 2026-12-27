@@ -16,7 +16,7 @@ WSSS-PCRE/
 │   ├── pcre_sat_20261117_200400_39e382/baseline/        # Lần chạy cũ (v1.1): Baseline PCRE (20k iters)
 │   ├── inference_voc_val_20261119/full_baseline_rerun/  # 1.449 mặt nạ Baseline CRF (74.22%)
 │   ├── sam_cam_refinement_20261120/                     # PP1: SCSR (75.66% mIoU)
-│   ├── sam_advanced_prompting_20261121/                 # PP2: Unified NP + MMD (75.31% mIoU)
+│   ├── sam_advanced_prompting_20261121/                 # PP2: NPSQ, bản cũ v1.1 (75.31% mIoU)
 │   └── voc_sam_pcre/                                    # PP3: VOC SAM-PCRE (75.11% Raw / 75.67% CRF)
 ├── figures/                  # Biểu đồ & ảnh đối chiếu trực quan
 ├── model/                    # Kiến trúc ViT-B, PAR, CRME, CPE, Loss
@@ -41,7 +41,7 @@ WSSS-PCRE/
 ├── TRAIN.sh                  # Kiểm tra trạng thái và chạy huấn luyện
 ├── train.sh                  # Chạy Baseline PCRE (20.000 iters)
 ├── train_voc_sam_pcre.sh     # Chạy PP3: VOC SAM-PCRE (20.000 iters)
-├── rerun_method2_delta_search.sh # Chạy PP2: Unified NP + MMD + Delta Search
+├── rerun_method2_delta_search.sh # Chạy PP2: NPSQ, bản cũ v1.1 + Delta Search
 ├── README.md
 └── ABLATION_RESULTS.md       # Bảng tổng hợp số liệu và ablation
 ```
@@ -56,8 +56,10 @@ Các số dưới đây là số trong báo cáo. Mọi cấu hình dùng cùng 
 | :--- | :---: | :---: | :---: | :---: |
 | Baseline PCRE + DenseCRF | – | 73.69 | 74.16 | 0.00 |
 | PP1: SCSR | suy luận | – | 75.98 | +1.81 |
-| **PP2: Soft-Quality MMD** | suy luận | – | **76.03** | **+1.87** |
+| **PP2: NPSQ** | suy luận | – | **76.03** | **+1.87** |
 | PP3: SAM-PCRE (hướng A) | huấn luyện | 74.57 | 75.25 | +1.09 |
+
+NPSQ là viết tắt của *Negative Prompting and Soft-Quality Scoring*: đặt điểm âm ở lớp kề rồi chấm điểm mềm cả ba mặt nạ SAM trong ROI. Tên cũ của phương pháp này là SAM Advanced Prompting (Soft-Quality MMD). Code của bản trong báo cáo: [`run_sweep.py`](experiments/paper_config_20261215/run_sweep.py).
 
 PP3 thử hai hướng đưa SAM vào huấn luyện: **A** (Shrinkage, gán nhãn cho pixel bất định) và **B** (Barrier, chỉnh nhãn giám sát CRME). Chỉ hướng A có tác dụng, nên A là cấu hình PP3 cuối cùng:
 
@@ -118,7 +120,7 @@ bash train.sh
 # PP1: SCSR
 python experiments/sam_cam_refinement_20261120/run_sam_refinement.py
 
-# PP2: SAM Adv. Prompting (Unified NP + MMD + Delta Search)
+# PP2: NPSQ, bản cũ v1.1 (lọc cứng, thêm điểm âm ở vành đai nền) + Delta Search
 bash rerun_method2_delta_search.sh
 
 # PP3: VOC SAM-PCRE (20.000 iters, dùng cache SAM tại pretrained/sam_voc_train_aug_cache/labels)
