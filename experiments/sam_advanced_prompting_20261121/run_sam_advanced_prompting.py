@@ -1,14 +1,18 @@
 """
-Method 2: SAM Advanced Prompting with Boundary-Contrastive Negative Points & Multi-Mask Disambiguation (SAM-NP-MMD)
+Method 2: NPSQ (Negative Prompting and Soft-Quality Scoring), v1.1 version
 Evaluated on Pascal VOC 2012 Val (1,449 images).
 
+This version filters masks with hard thresholds and also puts a negative point in the background band.
+The NPSQ in the report uses neighbor-class negatives only and soft-quality scoring:
+see experiments/paper_config_20261215/run_sweep.py.
+
 Key Technical Components (Unified Class-Agnostic Formulation):
-1. Boundary-Contrastive Negative Point Prompting:
+1. Negative Prompting:
    - Positive points (label = 1): EDT peak points along the object medial axis.
    - Negative point 1 (label = 0): EDT peak inside the 8px exterior boundary band.
    - Negative point 2 (label = 0): Competing neighboring foreground classes within 12px.
    - Uniformly passes point prompts + 8px-padded bounding box prompt to SAM for all classes.
-2. Multi-Mask Disambiguation (MMD) with Delta Parameter Search:
+2. Mask Quality Scoring with Delta Parameter Search:
    - Evaluates SAM's 3 multi-granularity candidate masks (sub-part, part, whole) using:
      quality = IoU - delta * leakage
      where leakage is the fraction of SAM mask pixels falling outside the ROI.
@@ -86,7 +90,7 @@ def compute_scores(hist):
 
 
 def parse_args():
-    parser = argparse.ArgumentParser(description="Method 2: SAM Advanced Prompting (NP + MMD) with Delta Search")
+    parser = argparse.ArgumentParser(description="Method 2: NPSQ (v1.1 version) with Delta Search")
     parser.add_argument("--base_masks_dir", type=Path, default=DEFAULT_BASE_MASKS_DIR,
                         help="Directory containing input PCRE CRF prediction masks (.png)")
     parser.add_argument("--data_dir", type=Path, default=DEFAULT_DATA_DIR,
@@ -141,7 +145,7 @@ def extract_prompts_and_roi(base_mask, comp, class_id, h, w):
             coords.append([cx2, cy2])
             labels.append(1)
 
-    # 2. Boundary-Contrastive Negative Point (8px exterior band)
+    # 2. Background-band negative point (8px exterior band)
     dilated_band = ndi.binary_dilation(comp, iterations=8)
     bg_margin = dilated_band & (~comp)
     if bg_margin.sum() > 0:
@@ -178,7 +182,7 @@ def main():
         delta_candidates = [round(float(args.delta_init), 4)]
 
     print("=" * 72)
-    print("=== METHOD 2: SAM ADVANCED PROMPTING (UNIFORM NP + MMD) ===")
+    print("=== METHOD 2: NPSQ (V1.1 VERSION) ===")
     print(f"Base Masks Dir:  {args.base_masks_dir}")
     print(f"SAM Checkpoint:  {args.sam_ckpt}")
     print(f"Output Dir:      {out_dir}")
@@ -264,7 +268,7 @@ def main():
                 if not candidates:
                     continue
 
-                # Evaluate MMD across every delta in search grid in one pass
+                # Score the masks for every delta in search grid in one pass
                 for d in delta_candidates:
                     best_quality = -1e9
                     best_m = None
@@ -318,7 +322,7 @@ def main():
 
     # Save search table
     search_summary = {
-        "method": "Method 2: SAM Advanced Prompting (Unified NP + MMD, No Class Grouping)",
+        "method": "Method 2: NPSQ (v1.1 version, No Class Grouping)",
         "dataset": "Pascal VOC 2012 Val",
         "num_images": total_images,
         "base_masks_dir": str(args.base_masks_dir),
@@ -362,7 +366,7 @@ def main():
             Image.fromarray(colors[rmask]).save(out_dir / "color" / f"{name}.png")
 
     metrics_payload = {
-        "method": "Method 2: SAM Advanced Prompting (Unified NP + MMD, No Class Grouping)",
+        "method": "Method 2: NPSQ (v1.1 version, No Class Grouping)",
         "dataset": "Pascal VOC 2012 Val",
         "num_images": total_images,
         "base_crf_miou": base_miou * 100.0,
@@ -404,7 +408,7 @@ def main():
         writer.writerows(csv_rows)
 
     print("\n" + "=" * 72)
-    print(f"METHOD 2 (UNIFORM NP + MMD) DELTA SEARCH COMPLETE ({total_images} IMAGES)")
+    print(f"METHOD 2 (NPSQ, V1.1 VERSION) DELTA SEARCH COMPLETE ({total_images} IMAGES)")
     print(f"Base PCRE CRF mIoU: {base_miou*100:.2f}%")
     print("-" * 72)
     for row in delta_results:

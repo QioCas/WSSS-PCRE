@@ -142,9 +142,9 @@ show_status() {
 
     local pp2_metrics="experiments/sam_advanced_prompting_20261121/evaluation_uniform/metrics.json"
     if [ -f "$pp2_metrics" ]; then
-        echo "  [✓ HOÀN THÀNH] PP2 (Unified NP+MMD 75.31%): $pp2_metrics"
+        echo "  [✓ HOÀN THÀNH] PP2 (NPSQ v1.1 75.31%): $pp2_metrics"
     else
-        echo "  [⌛ CHƯA CHẠY] PP2 (Unified NP+MMD): Cần chạy rerun_method2_delta_search.sh"
+        echo "  [⌛ CHƯA CHẠY] PP2 (NPSQ v1.1): Cần chạy rerun_method2_delta_search.sh"
     fi
 
     local sam_pcre_ckpt="experiments/voc_sam_pcre/checkpoints/model_iter_20000.pth"

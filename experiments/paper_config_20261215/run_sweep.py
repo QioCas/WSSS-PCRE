@@ -1,4 +1,4 @@
-"""PP1 (SCSR) full sweep + PP2 Soft-Quality MMD sweep (6859 configs) on VOC val.
+"""PP1 (SCSR) full sweep + PP2 (NPSQ) sweep (6859 configs) on VOC val.
 
 - Base masks: Baseline PCRE + DenseCRF (74.16% in the reported run), 1449 val images.
 - SAM run ONCE per component per prompt-set (PP1: pos+box, min_area=180;

@@ -20,7 +20,7 @@ LIMIT="${LIMIT:-0}"
 CRF_WORKERS="${CRF_WORKERS:-12}"
 
 echo "========================================================================"
-echo "  RERUN METHOD 2: SAM ADVANCED PROMPTING (UNIFORM NP + MMD)"
+echo "  RERUN METHOD 2: NPSQ, V1.1 VERSION"
 echo "  Delta Init: $DELTA_INIT | Delta Grid: $DELTA_GRID"
 echo "========================================================================"
 
@@ -39,7 +39,7 @@ else
 fi
 
 # Step 2: Run Method 2 with Delta Parameter Search
-echo "[Step 2/2] Running Method 2 (Uniform NP + MMD) with Delta Grid Search..."
+echo "[Step 2/2] Running Method 2 (NPSQ, v1.1 version) with Delta Grid Search..."
 "$PYTHON_BIN" experiments/sam_advanced_prompting_20261121/run_sam_advanced_prompting.py \
     --base_masks_dir "$BASE_MASKS_DIR" \
     --output_dir "$OUTPUT_DIR" \
